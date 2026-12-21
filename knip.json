@@ -2,5 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.ts", "src/app/**/{page,layout,route,not-found}.{ts,tsx}"],
   "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "tests/**/*.{ts,tsx}"],
+  "playwright": { "entry": ["tests/browser/*.spec.ts"] },
   "ignoreDependencies": ["tailwindcss"]
 }

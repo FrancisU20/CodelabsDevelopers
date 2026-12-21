@@ -11,6 +11,7 @@
     "lint": "eslint --max-warnings 0 .",
     "test": "vitest run",
     "unused": "knip",
+    "test:browser": "playwright test",
     "acceptance": "node scripts/check-contract-propagation.ts"
   },
   "volta": {
@@ -28,6 +29,8 @@
     "shiki": "4.7.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/mdx": "2.0.14",
     "@types/node": "22.20.8",

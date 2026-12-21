@@ -1,0 +1,99 @@
+import { expect, test } from "@playwright/test";
+
+const CREATE_INVOICE = "/invoicing/referencia/facturas/create-invoice";
+const PHONE = { width: 375, height: 812 };
+
+test("simulator_RunScenario_ShowsResponseUsingOnlyPortalRequests", async ({ page, baseURL }) => {
+  const external: string[] = [];
+  const failures: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith(`${baseURL}/`)) external.push(request.url());
+  });
+  page.on("pageerror", ({ message }) => failures.push(message));
+  page.on("console", (message) => {
+    if (message.type() === "error") failures.push(message.text());
+  });
+  await page.goto(CREATE_INVOICE);
+
+  await page.getByLabel("Escenario").selectOption("idempotency-key-reused");
+  await page.getByRole("button", { name: "Simular solicitud" }).click();
+
+  await expect(page.getByText("HTTP 409")).toBeVisible();
+  await expect(page.getByText("IDEMPOTENCY_KEY_REUSED").last()).toBeVisible();
+  expect(external).toEqual([]);
+  expect(failures).toEqual([]);
+});
+
+test("securityPolicy_ScriptCallsAnotherOrigin_IsBlockedByTheBrowser", async ({ page }) => {
+  await page.goto(CREATE_INVOICE);
+
+  const outcome = await page.evaluate(() => fetch("https://example.invalid/").catch(() => "blocked"));
+  const directive = await page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        document.addEventListener("securitypolicyviolation", (event) => resolve(event.effectiveDirective));
+        void fetch("https://example.invalid/").catch(() => undefined);
+      }),
+  );
+
+  expect(outcome).toBe("blocked");
+  expect(directive).toBe("connect-src");
+});
+
+test("preferences_LanguageAndTheme_PersistAcrossPages", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto(CREATE_INVOICE);
+  await page.getByLabel("Lenguaje").selectOption("python");
+  await page.getByRole("button", { name: "Oscuro" }).first().click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+
+  await page.goto("/invoicing/referencia/facturas/get-document");
+
+  await expect(page.getByLabel("Lenguaje")).toHaveValue("python");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("search_KeyboardShortcut_OpensTheSelectedOperation", async ({ page }) => {
+  await page.goto("/invoicing");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByPlaceholder("Buscar").fill("emitir una factura");
+  await expect(page.getByRole("dialog").getByText("Emitir una factura").first()).toBeVisible();
+
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(CREATE_INVOICE);
+});
+
+["/", "/invoicing", "/invoicing/recursos", CREATE_INVOICE].forEach((path) =>
+  test(`page_${path}_OnPhone_HasNoHorizontalOverflow`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(path);
+
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+
+    expect(width).toBeLessThanOrEqual(PHONE.width);
+  }),
+);
+
+test("navigation_EveryInternalLink_Resolves", async ({ page, request }) => {
+  await page.goto("/invoicing");
+  const links = await page.locator("a[href^='/']").evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+
+  const statuses = await Promise.all(
+    [...new Set(links)].map(async (link) => [link, (await request.get(link ?? "")).status()]),
+  );
+
+  expect(statuses.length).toBeGreaterThan(6);
+  expect(statuses.filter(([, status]) => status !== 200)).toEqual([]);
+});
+
+test("copyButton_Click_CopiesTheVisibleCode", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(CREATE_INVOICE);
+
+  await page.getByRole("button", { name: "Copiar", exact: true }).first().click();
+
+  await expect(page.getByText("Copiado")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("curl --fail-with-body");
+});

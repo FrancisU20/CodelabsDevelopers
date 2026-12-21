@@ -43,7 +43,7 @@ const noComments = {
 const loops = ["ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement"];
 
 export default defineConfig([
-  globalIgnores([".next/**", "out/**", "next-env.d.ts", ".source/**"]),
+  globalIgnores([".next/**", "out/**", "test-results/**", "playwright-report/**", "next-env.d.ts", ".source/**"]),
   ...tseslint.configs.strict,
   reactHooks.configs.flat.recommended,
   {

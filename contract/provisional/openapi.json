@@ -1,0 +1,2049 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Codelabs Invoicing API",
+    "version": "0.1.0",
+    "description": "API de facturación electrónica para Ecuador."
+  },
+  "servers": [
+    {
+      "url": "https://{host}",
+      "description": "Dominio provisional",
+      "variables": {
+        "host": {
+          "default": "api.example.com"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "facturas",
+      "x-displayName": "Facturas"
+    },
+    {
+      "name": "sincronizacion",
+      "x-displayName": "Sincronización"
+    },
+    {
+      "name": "emisores",
+      "x-displayName": "Emisores"
+    }
+  ],
+  "paths": {
+    "/v1/issuers/{issuerId}/invoices": {
+      "post": {
+        "operationId": "createInvoice",
+        "summary": "Emitir una factura",
+        "description": "Admite una factura para su emisión. Un `202` confirma que quedó registrada de forma durable, no que el SRI la autorizó. Consulta el documento para conocer su estado.",
+        "tags": [
+          "facturas"
+        ],
+        "x-codelabs-availability": "preview",
+        "x-codelabs-idempotency": "required",
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issuerId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del emisor en la API.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Clave única de la operación. Repite la misma clave y el mismo contenido para reintentar sin duplicar.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRequest"
+              },
+              "examples": {
+                "externalNumbering": {
+                  "summary": "Numeración externa",
+                  "value": {
+                    "documentType": "01",
+                    "externalId": "venta-1042",
+                    "estab": "001",
+                    "ptoEmi": "001",
+                    "secuencial": "000001042",
+                    "fechaEmision": "10/12/2026",
+                    "tipoIdentificacionComprador": "07",
+                    "razonSocialComprador": "CONSUMIDOR FINAL",
+                    "identificacionComprador": "9999999999999",
+                    "detalles": [
+                      {
+                        "codigoPrincipal": "SERV-01",
+                        "descripcion": "Servicio de ejemplo",
+                        "cantidad": "1",
+                        "precioUnitario": "12.50",
+                        "descuento": "0",
+                        "impuestos": [
+                          {
+                            "codigo": "2",
+                            "codigoPorcentaje": "0",
+                            "tarifa": "0"
+                          }
+                        ]
+                      }
+                    ],
+                    "pagos": [
+                      {
+                        "formaPago": "01",
+                        "total": "12.50"
+                      }
+                    ],
+                    "total": "12.50"
+                  }
+                },
+                "automaticNumbering": {
+                  "summary": "Numeración automática",
+                  "value": {
+                    "documentType": "01",
+                    "externalId": "venta-1042",
+                    "estab": "001",
+                    "ptoEmi": "001",
+                    "fechaEmision": "10/12/2026",
+                    "tipoIdentificacionComprador": "07",
+                    "razonSocialComprador": "CONSUMIDOR FINAL",
+                    "identificacionComprador": "9999999999999",
+                    "detalles": [
+                      {
+                        "codigoPrincipal": "SERV-01",
+                        "descripcion": "Servicio de ejemplo",
+                        "cantidad": "1",
+                        "precioUnitario": "12.50",
+                        "descuento": "0",
+                        "impuestos": [
+                          {
+                            "codigo": "2",
+                            "codigoPorcentaje": "0",
+                            "tarifa": "0"
+                          }
+                        ]
+                      }
+                    ],
+                    "pagos": [
+                      {
+                        "formaPago": "01",
+                        "total": "12.50"
+                      }
+                    ],
+                    "total": "12.50"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Factura admitida",
+            "headers": {
+              "Location": {
+                "description": "Ruta para consultar el documento.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replay": {
+                "description": "Vale `true` cuando la respuesta corresponde a una admisión anterior.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                },
+                "examples": {
+                  "accepted": {
+                    "summary": "Aceptada",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "ACCEPTED",
+                      "revision": 1,
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "acceptedAutomatic": {
+                    "summary": "Aceptada, número pendiente",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "ACCEPTED",
+                      "revision": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Formato o datos inválidos",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "issuerNotPermitted": {
+                    "summary": "Emisor no permitido",
+                    "value": {
+                      "code": "ISSUER_NOT_PERMITTED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto con una admisión anterior",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de reintentar.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "idempotencyKeyReused": {
+                    "summary": "Clave reutilizada con otro contenido",
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REUSED"
+                    }
+                  },
+                  "businessKeyConflict": {
+                    "summary": "Identificador externo ya usado",
+                    "value": {
+                      "code": "BUSINESS_KEY_CONFLICT"
+                    }
+                  },
+                  "admissionInProgress": {
+                    "summary": "Admisión en curso",
+                    "value": {
+                      "code": "ADMISSION_IN_PROGRESS"
+                    }
+                  },
+                  "admissionAbandoned": {
+                    "summary": "Admisión abandonada",
+                    "value": {
+                      "code": "ADMISSION_ABANDONED"
+                    }
+                  },
+                  "seriesExhausted": {
+                    "summary": "Serie agotada",
+                    "value": {
+                      "code": "SERIES_EXHAUSTED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Documento demasiado grande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "documentTooLarge": {
+                    "summary": "Supera el tamaño permitido",
+                    "value": {
+                      "code": "DOCUMENT_TOO_LARGE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Factura no procesable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidInvoice": {
+                    "summary": "Factura inválida",
+                    "value": {
+                      "code": "INVALID_INVOICE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  },
+                  "admissionUnavailable": {
+                    "summary": "Admisión no disponible",
+                    "value": {
+                      "code": "ADMISSION_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codelabs-scenarios": [
+          {
+            "id": "accepted-external",
+            "title": "Aceptada, numeración externa",
+            "status": 202,
+            "example": "accepted",
+            "request": "externalNumbering",
+            "headers": {
+              "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+            },
+            "next": {
+              "operation": "getDocument",
+              "scenario": "authorized"
+            }
+          },
+          {
+            "id": "accepted-automatic",
+            "title": "Aceptada, numeración automática",
+            "status": 202,
+            "example": "acceptedAutomatic",
+            "request": "automaticNumbering",
+            "headers": {
+              "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+            },
+            "next": {
+              "operation": "getDocument",
+              "scenario": "authorized"
+            }
+          },
+          {
+            "id": "duplicate",
+            "title": "Solicitud repetida",
+            "status": 202,
+            "example": "accepted",
+            "headers": {
+              "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+              "Idempotent-Replay": "true"
+            }
+          },
+          {
+            "id": "idempotency-key-reused",
+            "title": "Clave reutilizada con otro contenido",
+            "status": 409,
+            "example": "idempotencyKeyReused"
+          },
+          {
+            "id": "admission-in-progress",
+            "title": "Admisión en curso",
+            "status": 409,
+            "example": "admissionInProgress",
+            "headers": {
+              "Retry-After": "1"
+            }
+          },
+          {
+            "id": "format-error",
+            "title": "Error de formato",
+            "status": 400,
+            "example": "invalidRequest"
+          },
+          {
+            "id": "validation-error",
+            "title": "Error de validación",
+            "status": 422,
+            "example": "invalidInvoice"
+          },
+          {
+            "id": "invalid-token",
+            "title": "Token inválido",
+            "status": 401,
+            "example": "invalidToken"
+          },
+          {
+            "id": "insufficient-scope",
+            "title": "Permisos insuficientes",
+            "status": 403,
+            "example": "insufficientScope"
+          },
+          {
+            "id": "unavailable",
+            "title": "Servicio temporalmente no disponible",
+            "status": 503,
+            "example": "authorizationUnavailable"
+          }
+        ]
+      }
+    },
+    "/v1/documents/{documentId}": {
+      "get": {
+        "operationId": "getDocument",
+        "summary": "Consultar un documento",
+        "description": "Devuelve el estado fiscal actual del documento.",
+        "tags": [
+          "facturas"
+        ],
+        "x-codelabs-availability": "preview",
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del comprobante.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado del documento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                },
+                "examples": {
+                  "authorized": {
+                    "summary": "Autorizado",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "AUTHORIZED",
+                      "revision": 1,
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "pending": {
+                    "summary": "Pendiente de autorización",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "AUTH_PENDING",
+                      "revision": 1,
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "reconciling": {
+                    "summary": "En verificación con el SRI",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "RECONCILING",
+                      "revision": 1,
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "returned": {
+                    "summary": "Devuelto por el SRI",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "RETURNED",
+                      "revision": 1,
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "notAuthorized": {
+                    "summary": "No autorizado por el SRI",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "NOT_AUTHORIZED",
+                      "revision": 1,
+                      "secuencial": "000001042"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Formato inválido",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Documento no encontrado",
+                    "value": {
+                      "code": "NOT_FOUND"
+                    }
+                  },
+                  "notConfirmed": {
+                    "summary": "Admisión sin confirmar",
+                    "value": {
+                      "code": "ADMISSION_NOT_CONFIRMED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codelabs-scenarios": [
+          {
+            "id": "authorized",
+            "title": "Autorizado",
+            "status": 200,
+            "example": "authorized",
+            "next": {
+              "operation": "createDownloadUrl",
+              "scenario": "issued"
+            }
+          },
+          {
+            "id": "pending",
+            "title": "Pendiente de autorización",
+            "status": 200,
+            "example": "pending"
+          },
+          {
+            "id": "sri-code-70",
+            "title": "Código 70 del SRI, en procesamiento",
+            "status": 200,
+            "example": "reconciling"
+          },
+          {
+            "id": "returned",
+            "title": "Rechazo del SRI: devuelto",
+            "status": 200,
+            "example": "returned"
+          },
+          {
+            "id": "not-authorized",
+            "title": "Rechazo del SRI: no autorizado",
+            "status": 200,
+            "example": "notAuthorized"
+          },
+          {
+            "id": "not-found",
+            "title": "No encontrado",
+            "status": 404,
+            "example": "notFound"
+          },
+          {
+            "id": "invalid-token",
+            "title": "Token inválido",
+            "status": 401,
+            "example": "invalidToken"
+          },
+          {
+            "id": "insufficient-scope",
+            "title": "Permisos insuficientes",
+            "status": 403,
+            "example": "insufficientScope"
+          },
+          {
+            "id": "unavailable",
+            "title": "Servicio temporalmente no disponible",
+            "status": 503,
+            "example": "authorizationUnavailable"
+          }
+        ]
+      }
+    },
+    "/v1/documents/{documentId}/download-urls": {
+      "post": {
+        "operationId": "createDownloadUrl",
+        "summary": "Obtener un enlace de descarga",
+        "description": "Genera un enlace temporal para descargar un archivo del documento.",
+        "tags": [
+          "facturas"
+        ],
+        "x-codelabs-availability": "preview",
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del comprobante.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadRequest"
+              },
+              "examples": {
+                "authorized": {
+                  "summary": "XML autorizado",
+                  "value": {
+                    "variant": "authorized"
+                  }
+                },
+                "ride": {
+                  "summary": "RIDE",
+                  "value": {
+                    "variant": "ride"
+                  }
+                },
+                "signed": {
+                  "summary": "XML firmado",
+                  "value": {
+                    "variant": "signed"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enlace generado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadUrl"
+                },
+                "examples": {
+                  "issued": {
+                    "summary": "Enlace temporal",
+                    "value": {
+                      "url": "https://downloads.example.com/documento.xml"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Variante inválida",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Documento no encontrado",
+                    "value": {
+                      "code": "NOT_FOUND"
+                    }
+                  },
+                  "artifactNotAvailable": {
+                    "summary": "Archivo aún no disponible",
+                    "value": {
+                      "code": "ARTIFACT_NOT_AVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codelabs-scenarios": [
+          {
+            "id": "issued",
+            "title": "Enlace generado",
+            "status": 200,
+            "example": "issued"
+          },
+          {
+            "id": "artifact-not-available",
+            "title": "Archivo aún no disponible",
+            "status": 404,
+            "example": "artifactNotAvailable"
+          },
+          {
+            "id": "format-error",
+            "title": "Error de formato",
+            "status": 400,
+            "example": "invalidRequest"
+          },
+          {
+            "id": "invalid-token",
+            "title": "Token inválido",
+            "status": 401,
+            "example": "invalidToken"
+          },
+          {
+            "id": "insufficient-scope",
+            "title": "Permisos insuficientes",
+            "status": 403,
+            "example": "insufficientScope"
+          },
+          {
+            "id": "unavailable",
+            "title": "Servicio temporalmente no disponible",
+            "status": 503,
+            "example": "authorizationUnavailable"
+          }
+        ]
+      }
+    },
+    "/v1/issuers/{issuerId}/changes": {
+      "get": {
+        "operationId": "listChanges",
+        "summary": "Consultar cambios",
+        "description": "Devuelve los cambios de estado de los documentos del emisor, en orden.",
+        "tags": [
+          "sincronizacion"
+        ],
+        "x-codelabs-availability": "preview",
+        "security": [
+          {
+            "oauth": [
+              "invoicing/feed.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issuerId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del emisor en la API.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor de la consulta anterior.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Elementos por página.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de cambios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePage"
+                },
+                "examples": {
+                  "page": {
+                    "summary": "Con cambios",
+                    "value": {
+                      "events": [
+                        {
+                          "seq": "1",
+                          "eventId": "01KD1C6S8Y9Z0ABCDEFGHJKMN1",
+                          "documentId": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                          "revision": 1,
+                          "fiscalStatus": "ACCEPTED"
+                        },
+                        {
+                          "seq": "2",
+                          "eventId": "01KD1C6S8Y9Z0ABCDEFGHJKMN2",
+                          "documentId": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                          "revision": 1,
+                          "fiscalStatus": "AUTHORIZED"
+                        }
+                      ],
+                      "cursor": "cursor-de-ejemplo",
+                      "hasMore": false
+                    }
+                  },
+                  "empty": {
+                    "summary": "Sin cambios",
+                    "value": {
+                      "events": [],
+                      "cursor": "cursor-de-ejemplo",
+                      "hasMore": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Parámetros inválidos",
+                    "value": {
+                      "code": "INVALID_FEED_REQUEST"
+                    }
+                  },
+                  "invalidCursor": {
+                    "summary": "Cursor inválido",
+                    "value": {
+                      "code": "INVALID_FEED_CURSOR"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "issuerNotPermitted": {
+                    "summary": "Emisor no permitido",
+                    "value": {
+                      "code": "ISSUER_NOT_PERMITTED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Se requiere una copia nueva",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "resyncRequired": {
+                    "summary": "Cursor vencido",
+                    "value": {
+                      "code": "FEED_RESYNC_REQUIRED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  },
+                  "feedUnavailable": {
+                    "summary": "Cambios no disponibles",
+                    "value": {
+                      "code": "FEED_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codelabs-scenarios": [
+          {
+            "id": "page",
+            "title": "Con cambios",
+            "status": 200,
+            "example": "page"
+          },
+          {
+            "id": "empty",
+            "title": "Sin cambios",
+            "status": 200,
+            "example": "empty"
+          },
+          {
+            "id": "invalid-cursor",
+            "title": "Cursor inválido",
+            "status": 400,
+            "example": "invalidCursor"
+          },
+          {
+            "id": "resync-required",
+            "title": "Cursor vencido",
+            "status": 410,
+            "example": "resyncRequired"
+          },
+          {
+            "id": "invalid-token",
+            "title": "Token inválido",
+            "status": 401,
+            "example": "invalidToken"
+          },
+          {
+            "id": "insufficient-scope",
+            "title": "Permisos insuficientes",
+            "status": 403,
+            "example": "insufficientScope"
+          },
+          {
+            "id": "unavailable",
+            "title": "Servicio temporalmente no disponible",
+            "status": 503,
+            "example": "authorizationUnavailable"
+          }
+        ]
+      }
+    },
+    "/v1/issuers/{issuerId}/snapshot": {
+      "get": {
+        "operationId": "getSnapshot",
+        "summary": "Obtener una copia completa",
+        "description": "Devuelve el estado actual de los documentos para iniciar o reparar la sincronización.",
+        "tags": [
+          "sincronizacion"
+        ],
+        "x-codelabs-availability": "preview",
+        "security": [
+          {
+            "oauth": [
+              "invoicing/feed.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issuerId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del emisor en la API.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Valor de `nextPage` de la página anterior.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Elementos por página.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de la copia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                },
+                "examples": {
+                  "lastPage": {
+                    "summary": "Última página",
+                    "value": {
+                      "documents": [
+                        {
+                          "seq": "2",
+                          "eventId": "01KD1C6S8Y9Z0ABCDEFGHJKMN2",
+                          "documentId": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                          "revision": 1,
+                          "fiscalStatus": "AUTHORIZED"
+                        }
+                      ],
+                      "feedCursor": "cursor-de-ejemplo",
+                      "nextPage": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Parámetros inválidos",
+                    "value": {
+                      "code": "INVALID_FEED_REQUEST"
+                    }
+                  },
+                  "invalidCursor": {
+                    "summary": "Cursor inválido",
+                    "value": {
+                      "code": "INVALID_FEED_CURSOR"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "issuerNotPermitted": {
+                    "summary": "Emisor no permitido",
+                    "value": {
+                      "code": "ISSUER_NOT_PERMITTED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Se requiere una copia nueva",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "resyncRequired": {
+                    "summary": "Cursor vencido",
+                    "value": {
+                      "code": "FEED_RESYNC_REQUIRED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  },
+                  "snapshotNotReady": {
+                    "summary": "Copia en preparación",
+                    "value": {
+                      "code": "FEED_SNAPSHOT_NOT_READY"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codelabs-scenarios": [
+          {
+            "id": "last-page",
+            "title": "Última página",
+            "status": 200,
+            "example": "lastPage",
+            "next": {
+              "operation": "listChanges",
+              "scenario": "page"
+            }
+          },
+          {
+            "id": "snapshot-not-ready",
+            "title": "Copia en preparación",
+            "status": 503,
+            "example": "snapshotNotReady"
+          },
+          {
+            "id": "resync-required",
+            "title": "Cursor vencido",
+            "status": 410,
+            "example": "resyncRequired"
+          },
+          {
+            "id": "invalid-token",
+            "title": "Token inválido",
+            "status": 401,
+            "example": "invalidToken"
+          },
+          {
+            "id": "insufficient-scope",
+            "title": "Permisos insuficientes",
+            "status": 403,
+            "example": "insufficientScope"
+          }
+        ]
+      }
+    },
+    "/v1/issuers/{issuerId}/delivery-capacity": {
+      "get": {
+        "operationId": "getDeliveryCapacity",
+        "summary": "Consultar la capacidad de entrega",
+        "description": "Indica si hay capacidad para entregar correos del emisor.",
+        "tags": [
+          "emisores"
+        ],
+        "x-codelabs-availability": "preview",
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issuerId",
+            "in": "path",
+            "required": true,
+            "description": "Identificador del emisor en la API.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Capacidad actual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryCapacity"
+                },
+                "examples": {
+                  "sufficient": {
+                    "summary": "Suficiente",
+                    "value": {
+                      "capacity": "SUFFICIENT",
+                      "basis": "BREVO_CREDITS",
+                      "reconciledAt": "2026-12-10T12:00:00+00:00"
+                    }
+                  },
+                  "unknown": {
+                    "summary": "Sin datos",
+                    "value": {
+                      "capacity": "UNKNOWN",
+                      "basis": "BREVO_CREDITS",
+                      "reconciledAt": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token rechazado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Emisor no encontrado",
+                    "value": {
+                      "code": "NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codelabs-scenarios": [
+          {
+            "id": "sufficient",
+            "title": "Capacidad suficiente",
+            "status": 200,
+            "example": "sufficient"
+          },
+          {
+            "id": "unknown",
+            "title": "Capacidad desconocida",
+            "status": 200,
+            "example": "unknown"
+          },
+          {
+            "id": "not-found",
+            "title": "No encontrado",
+            "status": 404,
+            "example": "notFound"
+          },
+          {
+            "id": "invalid-token",
+            "title": "Token inválido",
+            "status": 401,
+            "example": "invalidToken"
+          },
+          {
+            "id": "insufficient-scope",
+            "title": "Permisos insuficientes",
+            "status": 403,
+            "example": "insufficientScope"
+          },
+          {
+            "id": "unavailable",
+            "title": "Servicio temporalmente no disponible",
+            "status": 503,
+            "example": "authorizationUnavailable"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oauth": {
+        "type": "oauth2",
+        "description": "Credenciales de cliente OAuth 2.0.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://auth.example.com/oauth2/token",
+            "scopes": {
+              "invoicing/documents.write": "Emitir documentos",
+              "invoicing/documents.read": "Consultar documentos",
+              "invoicing/feed.read": "Sincronizar cambios"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "FiscalStatus": {
+        "type": "string",
+        "description": "Estado fiscal del comprobante.\n\n- `ACCEPTED`: Admitido de forma durable.\n- `ABANDONED`: Admisión abandonada.\n- `ORDER_HOLD`: Espera su turno en la serie.\n- `GAP_DECISION_REQUIRED`: Falta un secuencial anterior.\n- `NUMBER_CLAIMED`: Número reservado.\n- `CONFLICT`: Conflicto que requiere atención.\n- `SIGNED`: XML firmado.\n- `SUBMITTING`: Enviándose al SRI.\n- `SRI_RECEIVED`: Recibido por el SRI.\n- `RETURNED`: Devuelto por el SRI.\n- `RECONCILING`: Resultado en verificación con el SRI.\n- `AUTH_PENDING`: Pendiente de autorización.\n- `AUTHORIZED`: Autorizado por el SRI.\n- `NOT_AUTHORIZED`: No autorizado por el SRI.",
+        "enum": [
+          "ACCEPTED",
+          "ABANDONED",
+          "ORDER_HOLD",
+          "GAP_DECISION_REQUIRED",
+          "NUMBER_CLAIMED",
+          "CONFLICT",
+          "SIGNED",
+          "SUBMITTING",
+          "SRI_RECEIVED",
+          "RETURNED",
+          "RECONCILING",
+          "AUTH_PENDING",
+          "AUTHORIZED",
+          "NOT_AUTHORIZED"
+        ]
+      },
+      "InvoiceTax": {
+        "type": "object",
+        "required": [
+          "codigo",
+          "codigoPorcentaje",
+          "tarifa"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "description": "Código de impuesto del SRI: `2` IVA, `3` ICE, `5` IRBPNR.",
+            "enum": [
+              "2",
+              "3",
+              "5"
+            ]
+          },
+          "codigoPorcentaje": {
+            "type": "string",
+            "description": "Código de tarifa del SRI.",
+            "pattern": "^[0-9]{1,4}$"
+          },
+          "tarifa": {
+            "type": "string",
+            "description": "Porcentaje de la tarifa, con hasta dos decimales.",
+            "pattern": "^[0-9]{1,4}(\\.[0-9]{1,2})?$"
+          }
+        }
+      },
+      "InvoiceLine": {
+        "type": "object",
+        "required": [
+          "codigoPrincipal",
+          "descripcion",
+          "cantidad",
+          "precioUnitario",
+          "descuento",
+          "impuestos"
+        ],
+        "properties": {
+          "codigoPrincipal": {
+            "type": "string",
+            "description": "Código del producto o servicio.",
+            "minLength": 1,
+            "maxLength": 25
+          },
+          "codigoAuxiliar": {
+            "type": "string",
+            "description": "Código alterno.",
+            "minLength": 1,
+            "maxLength": 25
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción del producto o servicio.",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "cantidad": {
+            "type": "string",
+            "description": "Cantidad mayor que cero, con hasta seis decimales.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+          },
+          "precioUnitario": {
+            "type": "string",
+            "description": "Precio unitario sin impuestos, con hasta seis decimales.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+          },
+          "descuento": {
+            "type": "string",
+            "description": "Descuento de la línea, con hasta dos decimales.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+          },
+          "impuestos": {
+            "type": "array",
+            "description": "Impuestos de la línea, sin repetir código y tarifa.",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/InvoiceTax"
+            }
+          }
+        }
+      },
+      "InvoicePayment": {
+        "type": "object",
+        "required": [
+          "formaPago",
+          "total"
+        ],
+        "properties": {
+          "formaPago": {
+            "type": "string",
+            "description": "Código de forma de pago del SRI, de `01` a `21`.",
+            "pattern": "^(0[1-9]|1[0-9]|2[01])$"
+          },
+          "total": {
+            "type": "string",
+            "description": "Valor pagado con esta forma de pago.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+          }
+        }
+      },
+      "InvoiceRequest": {
+        "type": "object",
+        "description": "Los importes son cadenas decimales. Los números JSON con decimales se rechazan.",
+        "required": [
+          "documentType",
+          "externalId",
+          "estab",
+          "ptoEmi",
+          "fechaEmision",
+          "tipoIdentificacionComprador",
+          "razonSocialComprador",
+          "identificacionComprador",
+          "detalles",
+          "pagos",
+          "total"
+        ],
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "description": "Tipo de comprobante. Siempre `01` para factura.",
+            "const": "01"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "Identificador de la venta en tu sistema. Es la clave de negocio: no puede repetirse en otra factura del mismo emisor.",
+            "minLength": 1
+          },
+          "estab": {
+            "type": "string",
+            "description": "Código de establecimiento.",
+            "pattern": "^[0-9]{3}$"
+          },
+          "ptoEmi": {
+            "type": "string",
+            "description": "Código de punto de emisión.",
+            "pattern": "^[0-9]{3}$"
+          },
+          "secuencial": {
+            "type": "string",
+            "description": "Número secuencial de nueve dígitos. Envíalo en una serie con numeración externa y omítelo en una serie con numeración automática.",
+            "pattern": "^[0-9]{9}$"
+          },
+          "fechaEmision": {
+            "type": "string",
+            "description": "Fecha de emisión con formato `dd/mm/aaaa`.",
+            "pattern": "^[0-9]{2}/[0-9]{2}/[0-9]{4}$"
+          },
+          "tipoIdentificacionComprador": {
+            "type": "string",
+            "description": "Tipo de identificación del SRI: `04` RUC, `05` cédula, `06` pasaporte, `07` consumidor final, `08` identificación del exterior.",
+            "enum": [
+              "04",
+              "05",
+              "06",
+              "07",
+              "08"
+            ]
+          },
+          "razonSocialComprador": {
+            "type": "string",
+            "description": "Nombre o razón social del comprador.",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "identificacionComprador": {
+            "type": "string",
+            "description": "Número de identificación del comprador.",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "detalles": {
+            "type": "array",
+            "description": "Líneas de la factura.",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            }
+          },
+          "pagos": {
+            "type": "array",
+            "description": "Formas de pago. Su suma debe coincidir con `total`.",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/InvoicePayment"
+            }
+          },
+          "total": {
+            "type": "string",
+            "description": "Total de la factura. Debe coincidir con las líneas más impuestos y con la suma de los pagos.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+          },
+          "placa": {
+            "type": "string",
+            "description": "Placa del vehículo, cuando corresponde.",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "deliveryEmail": {
+            "type": "string",
+            "description": "Correo para la entrega del comprobante.",
+            "maxLength": 254
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "required": [
+          "id",
+          "fiscalStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador del comprobante en la API."
+          },
+          "fiscalStatus": {
+            "$ref": "#/components/schemas/FiscalStatus"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisión vigente del comprobante."
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Código del conflicto, cuando existe."
+          },
+          "secuencial": {
+            "type": "string",
+            "description": "Número secuencial de nueve dígitos, cuando ya está asignado.",
+            "pattern": "^[0-9]{9}$"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código estable del error."
+          }
+        }
+      },
+      "DownloadRequest": {
+        "type": "object",
+        "required": [
+          "variant"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string",
+            "description": "Archivo solicitado: `signed` XML firmado, `authorized` XML autorizado o `ride` representación impresa.",
+            "enum": [
+              "signed",
+              "authorized",
+              "ride"
+            ]
+          }
+        }
+      },
+      "DownloadUrl": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Enlace temporal de descarga, válido por un máximo de cinco minutos.",
+            "format": "uri"
+          }
+        }
+      },
+      "DeliveryCapacity": {
+        "type": "object",
+        "required": [
+          "capacity",
+          "basis",
+          "reconciledAt"
+        ],
+        "properties": {
+          "capacity": {
+            "type": "string",
+            "description": "Capacidad de entrega de correo.",
+            "enum": [
+              "SUFFICIENT",
+              "LOW",
+              "EXHAUSTED",
+              "SUSPENDED",
+              "UNKNOWN"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "description": "Base del cálculo."
+          },
+          "reconciledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Última conciliación en UTC."
+          }
+        }
+      },
+      "FeedEntry": {
+        "type": "object",
+        "required": [
+          "seq",
+          "eventId",
+          "documentId",
+          "revision",
+          "fiscalStatus"
+        ],
+        "properties": {
+          "seq": {
+            "type": "string",
+            "description": "Posición del cambio."
+          },
+          "eventId": {
+            "type": "string",
+            "description": "Identificador del evento. Úsalo para descartar repetidos."
+          },
+          "documentId": {
+            "type": "string",
+            "description": "Identificador del comprobante."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisión del comprobante."
+          },
+          "fiscalStatus": {
+            "$ref": "#/components/schemas/FiscalStatus"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Código del conflicto, cuando existe.",
+            "enum": [
+              "SERIES_ALREADY_INITIALIZED",
+              "SERIES_NOT_INITIALIZED",
+              "SEQUENTIAL_ALREADY_CLAIMED",
+              "SERIES_EXHAUSTED",
+              "DATE_ORDER_VIOLATION",
+              "GAP_NOT_OPEN",
+              "BUSINESS_KEY_CONFLICT",
+              "RESOLUTION_NOT_ENABLED"
+            ]
+          },
+          "eventType": {
+            "type": "string",
+            "description": "Tipo de evento adicional.",
+            "enum": [
+              "DELIVERY_DEFERRED"
+            ]
+          },
+          "missingSequential": {
+            "type": "integer",
+            "description": "Secuencial que falta en la serie."
+          }
+        }
+      },
+      "ChangePage": {
+        "type": "object",
+        "required": [
+          "events",
+          "cursor",
+          "hasMore"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "description": "Cambios en orden.",
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Guárdalo y envíalo en la siguiente consulta."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Indica si quedan más cambios."
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "required": [
+          "documents",
+          "feedCursor",
+          "nextPage"
+        ],
+        "properties": {
+          "documents": {
+            "type": "array",
+            "description": "Estado actual de los comprobantes.",
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            }
+          },
+          "feedCursor": {
+            "type": "string",
+            "description": "Cursor para continuar con los cambios al terminar la copia."
+          },
+          "nextPage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Cursor de la siguiente página o `null` si terminó."
+          }
+        }
+      }
+    }
+  }
+}

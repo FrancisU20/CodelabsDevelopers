@@ -1,0 +1,48 @@
+{
+  "name": "codelabs-developers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/apply-content-security-policy.ts",
+    "start": "serve out",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "vitest run",
+    "unused": "knip",
+    "acceptance": "node scripts/check-contract-propagation.ts"
+  },
+  "volta": {
+    "node": "22.23.3"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.9",
+    "fumadocs-core": "17.0.3",
+    "fumadocs-mdx": "16.1.6",
+    "fumadocs-openapi": "13.0.0",
+    "fumadocs-ui": "17.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shiki": "4.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "knip": "6.57.0",
+    "serve": "14.2.8",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

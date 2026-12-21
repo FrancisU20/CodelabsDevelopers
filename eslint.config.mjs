@@ -1,0 +1,68 @@
+import reactHooks from "eslint-plugin-react-hooks";
+import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from "typescript-eslint";
+
+const LAYERS = ["contract", "request", "generation", "simulation", "features", "composition", "app"];
+const UI_PACKAGES = ["react", "react/*", "react-dom", "next", "next/*", "fumadocs-*", "fumadocs-*/**"];
+
+const ALLOWED_LAYERS = {
+  contract: [],
+  request: ["contract"],
+  generation: ["contract", "request"],
+  simulation: ["contract", "request"],
+  features: ["contract", "request", "generation", "simulation"],
+  composition: ["contract", "generation", "features"],
+};
+const FRAMEWORK_FREE = new Set(["contract", "request", "generation", "simulation"]);
+
+const layerBoundary = ([layer, allowed]) => {
+  const forbidden = LAYERS.filter((name) => name !== layer && !allowed.includes(name));
+  return {
+    files: [`src/${layer}/**`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: forbidden.map((name) => `**/${name}/**`), message: `${layer} may only import: ${allowed.join(", ")}.` },
+            ...(FRAMEWORK_FREE.has(layer) ? [{ group: UI_PACKAGES, message: `${layer} is framework-free.` }] : []),
+          ],
+        },
+      ],
+    },
+  };
+};
+
+const noComments = {
+  meta: { type: "problem", schema: [], messages: { comment: "Express intent through names instead of comments." } },
+  create: (context) => ({
+    Program: () => context.sourceCode.getAllComments().forEach(({ loc }) => context.report({ loc, messageId: "comment" })),
+  }),
+};
+
+const loops = ["ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement"];
+
+export default defineConfig([
+  globalIgnores([".next/**", "out/**", "next-env.d.ts", ".source/**"]),
+  ...tseslint.configs.strict,
+  reactHooks.configs.flat.recommended,
+  {
+    plugins: { local: { rules: { "no-comments": noComments } } },
+    rules: {
+      "local/no-comments": "error",
+      "no-restricted-syntax": ["error", ...loops.map((selector) => ({ selector, message: "Use a declarative form." }))],
+      "no-else-return": ["error", { allowElseIf: false }],
+      eqeqeq: "error",
+      complexity: ["error", 10],
+      "max-depth": ["error", 2],
+      "max-params": ["error", 4],
+      "max-lines": ["error", 300],
+      "id-length": ["error", { min: 3, exceptions: ["id", "$"], properties: "never" }],
+    },
+  },
+  {
+    files: ["src/**", "scripts/**"],
+    rules: { "max-lines-per-function": ["error", 30] },
+  },
+  ...Object.entries(ALLOWED_LAYERS).map(layerBoundary),
+]);

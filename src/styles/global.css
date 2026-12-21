@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "fumadocs-openapi/css/preset.css";
+
+@theme inline {
+  --font-sans: var(--font-hanken), -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+:root {
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #17182c;
+  --color-fd-muted: #eef0f8;
+  --color-fd-muted-foreground: #474a60;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #17182c;
+  --color-fd-card: #f8f9fd;
+  --color-fd-card-foreground: #17182c;
+  --color-fd-border: #dfe1ec;
+  --color-fd-primary: #4f46e5;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #eef0f8;
+  --color-fd-secondary-foreground: #17182c;
+  --color-fd-accent: #e8e6ff;
+  --color-fd-accent-foreground: #3f37c9;
+  --color-fd-ring: #4f46e5;
+}
+
+.dark {
+  --color-fd-background: #0e0d2b;
+  --color-fd-foreground: #eceafc;
+  --color-fd-muted: #1b1a4a;
+  --color-fd-muted-foreground: #b5b4d6;
+  --color-fd-popover: #15143a;
+  --color-fd-popover-foreground: #eceafc;
+  --color-fd-card: #15143a;
+  --color-fd-card-foreground: #eceafc;
+  --color-fd-border: #2b2a5c;
+  --color-fd-primary: #b9b6ff;
+  --color-fd-primary-foreground: #0e0d2b;
+  --color-fd-secondary: #1b1a4a;
+  --color-fd-secondary-foreground: #eceafc;
+  --color-fd-accent: #2e2c78;
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-ring: #b9b6ff;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}

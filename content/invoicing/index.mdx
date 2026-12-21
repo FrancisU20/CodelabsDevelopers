@@ -1,10 +1,16 @@
 ---
 title: Codelabs Invoicing
-description: Integra la emisión de facturas electrónicas de Ecuador en tu sistema.
+description: Emite facturas electrónicas de Ecuador desde tu sistema, con una API REST.
 ---
 
-La referencia se genera desde el contrato OpenAPI del servicio. Puedes descargar el [contrato OpenAPI](/invoicing/openapi.json) y la [colección de Postman](/invoicing/postman.json).
+## Una factura no termina en el 202
 
-## Referencia
+La API responde en cuanto registra la factura. La firma, el envío al SRI y la autorización ocurren después, y puedes seguirlas consultando el documento.
 
-Elige una operación en la navegación para revisar sus campos, generar código y simular respuestas en tu navegador.
+<InvoiceJourney />
+
+El SRI también puede devolver o no autorizar una factura. Consulta el estado antes de darla por válida.
+
+## Operaciones
+
+<OperationIndex />

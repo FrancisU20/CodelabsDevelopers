@@ -12,6 +12,9 @@ import { readBody } from "./read-body";
 
 const UNTAGGED = "general";
 
+const readTag = (document: OpenApiDocument, [name]: readonly string[]): string =>
+  document.tags?.find((tag) => tag.name === name)?.["x-displayName"] ?? name ?? UNTAGGED;
+
 const readParameters = (document: OpenApiDocument, operation: OpenApiOperation): OperationParameter[] =>
   (operation.parameters ?? [])
     .map((node) => resolveReference<OpenApiParameter>(document, node))
@@ -36,7 +39,7 @@ const readOperation = (
 ): PublicOperation => ({
   id: operation.operationId,
   title: operation.summary,
-  tag: operation.tags[0] ?? UNTAGGED,
+  tag: readTag(document, operation.tags),
   method,
   path,
   availability: operation["x-codelabs-availability"],

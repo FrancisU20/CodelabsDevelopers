@@ -1,10 +1,11 @@
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
-import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { guideComponents } from "@/composition/guide-components";
 import { findPageOperation, operationUrls } from "@/composition/operations";
 import { source } from "@/composition/source";
 import { ApiReference } from "@/features/api-reference/api-reference";
+import { stripCodeMarks } from "@/features/shell/strip-code-marks";
 
 type InvoicingPageProps = { readonly params: Promise<{ readonly slug?: string[] }> };
 
@@ -32,7 +33,7 @@ const InvoicingPage = async (props: InvoicingPageProps) => {
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
-        <Guide components={defaultMdxComponents} />
+        <Guide components={guideComponents} />
       </DocsBody>
     </DocsPage>
   );
@@ -42,7 +43,7 @@ export const generateStaticParams = () => source.generateParams();
 
 export const generateMetadata = async (props: InvoicingPageProps): Promise<Metadata> => {
   const { url, data } = await findPage(props);
-  return { title: data.title, description: data.description?.replaceAll("`", ""), alternates: { canonical: url } };
+  return { title: data.title, description: stripCodeMarks(data.description ?? ""), alternates: { canonical: url } };
 };
 
 export default InvoicingPage;

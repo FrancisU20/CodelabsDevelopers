@@ -1,12 +1,11 @@
 import type { PublicOperation } from "@/contract/public-operation";
 import { createHttpRequest } from "@/request/create-http-request";
-import { BodyEditor } from "./body-editor";
 import { CodePanel } from "./code-panel";
 import { ConsoleActions } from "./console-actions";
-import { LabelledSelect } from "./labelled-select";
-import { ParameterFields } from "./parameter-fields";
 import { REQUEST_CONSOLE_COPY } from "./request-console-copy";
+import { RequestEditor } from "./request-editor";
 import { ResponsePanel } from "./response-panel";
+import { SelectField } from "./select-field";
 import { useRequestConsole } from "./use-request-console";
 
 type RequestConsoleProps = {
@@ -15,22 +14,30 @@ type RequestConsoleProps = {
 };
 
 export const RequestConsole = ({ operation, operationUrls }: RequestConsoleProps) => {
-  const console = useRequestConsole(operation);
+  const { draft, scenario, response, ...actions } = useRequestConsole(operation);
   const scenarios = operation.scenarios.map(({ id, title }) => ({ value: id, label: title }));
   return (
-    <div className="not-prose space-y-4 rounded-xl border bg-fd-card p-4">
-      <p className="text-xs text-fd-muted-foreground">{REQUEST_CONSOLE_COPY.notice}</p>
-      <LabelledSelect
-        label={REQUEST_CONSOLE_COPY.scenario}
-        value={console.scenario?.id ?? ""}
-        options={scenarios}
-        onChange={console.selectScenario}
-      />
-      <CodePanel request={createHttpRequest(operation, console.draft)} />
-      <ParameterFields parameters={operation.parameters} draft={console.draft} onChange={console.setParameter} />
-      {operation.requestBody === null ? null : <BodyEditor value={console.draft.body} onChange={console.setBody} />}
-      <ConsoleActions onRun={console.run} onReset={console.reset} />
-      <ResponsePanel response={console.response} operationUrls={operationUrls} />
+    <div className="not-prose space-y-4">
+      <CodePanel request={createHttpRequest(operation, draft)} />
+      <section aria-label={REQUEST_CONSOLE_COPY.simulator} className="space-y-3 rounded-xl border bg-fd-card p-4">
+        <SelectField
+          label={REQUEST_CONSOLE_COPY.scenario}
+          value={scenario?.id ?? ""}
+          options={scenarios}
+          onChange={actions.selectScenario}
+        />
+        <RequestEditor
+          operation={operation}
+          draft={draft}
+          onParameterChange={actions.setParameter}
+          onBodyChange={actions.setBody}
+        />
+        <ConsoleActions onRun={actions.run} onReset={actions.reset} />
+        <p className="text-xs text-fd-muted-foreground">{REQUEST_CONSOLE_COPY.notice}</p>
+      </section>
+      <div aria-live="polite">
+        {response === null ? null : <ResponsePanel response={response} operationUrls={operationUrls} />}
+      </div>
     </div>
   );
 };

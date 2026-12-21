@@ -1,24 +1,33 @@
-import { CodeBlock } from "../code-block/code-block";
-import { useState } from "react";
+"use client";
+
+import { useSyncExternalStore } from "react";
 import { CODE_GENERATORS } from "@/generation/code/code-generators";
 import type { HttpRequest } from "@/request/http-request";
-import { LabelledSelect } from "./labelled-select";
+import { CodeSurface } from "../code-block/code-surface";
+import { languagePreference } from "./language-preference";
 import { REQUEST_CONSOLE_COPY } from "./request-console-copy";
+import { SelectField } from "./select-field";
 
 const LANGUAGES = CODE_GENERATORS.map(({ id, label }) => ({ value: id, label }));
 
 export const CodePanel = ({ request }: { readonly request: HttpRequest }) => {
-  const [language, setLanguage] = useState(CODE_GENERATORS[0].id);
+  const { subscribe, read, readOnServer, write } = languagePreference;
+  const language = useSyncExternalStore(subscribe, read, readOnServer);
   const generator = CODE_GENERATORS.find(({ id }) => id === language) ?? CODE_GENERATORS[0];
   return (
-    <section aria-label={REQUEST_CONSOLE_COPY.request}>
-      <LabelledSelect
-        label={REQUEST_CONSOLE_COPY.language}
-        value={generator.id}
-        options={LANGUAGES}
-        onChange={setLanguage}
-      />
-      <CodeBlock lang={generator.syntax} code={generator.generate(request)} />
-    </section>
+    <CodeSurface
+      label={REQUEST_CONSOLE_COPY.request}
+      syntax={generator.syntax}
+      code={generator.generate(request)}
+      header={
+        <SelectField
+          label={REQUEST_CONSOLE_COPY.language}
+          isLabelHidden
+          value={generator.id}
+          options={LANGUAGES}
+          onChange={write}
+        />
+      }
+    />
   );
 };

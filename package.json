@@ -12,6 +12,7 @@
     "test": "vitest run",
     "unused": "knip",
     "test:browser": "playwright test",
+    "contract:admit": "tsx scripts/admit-contract.ts",
     "acceptance": "node scripts/check-contract-propagation.ts"
   },
   "volta": {
@@ -31,6 +32,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
+    "@seriousme/openapi-schema-validator": "2.12.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/mdx": "2.0.14",
     "@types/node": "22.20.8",
@@ -41,6 +43,7 @@
     "knip": "6.57.0",
     "serve": "14.2.8",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"

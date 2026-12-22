@@ -53,7 +53,7 @@ Propuesta inicial para que Francisco la confirme: ninguna operación `released` 
 
 **5. CI**
 
-- En `quality.yml`: exportar, validar con Spectral y ejecutar `oasdiff breaking` contra la última release `contract-*`. Sin releases previas, informar que es la línea base. Fija versiones y verifica el checksum del binario.
+- En `quality.yml`: exportar, validar con Spectral y ejecutar `oasdiff breaking` contra la última release `contract-*`. Sin releases previas, informar que es la línea base. Fija versiones y verifica el checksum del binario. Usa `--severity-levels` con la lista `contract/incompatible-changes.txt` del portal y bloquea errores y advertencias: con la configuración estándar, quitar un campo opcional de una respuesta no hace fallar oasdiff.
 - En push a `dev`, después de las pruebas: artefacto `contract-preview-<sha>` con 14 días de retención.
 - Nuevo workflow manual `publish-contract.yml`, solo desde `master`: recibe el commit y el build desplegados, comprueba que el commit pertenezca a `master` y corresponda al build, genera el canal `production`, calcula `activationSequence` como máximo existente más uno dentro de un grupo de concurrencia, crea la release en borrador con sus tres archivos y la publica al final.
 - Solo el trabajo que crea la release recibe `contents: write`. Los demás conservan `contents: read`.

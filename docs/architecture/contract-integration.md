@@ -156,6 +156,10 @@ Permisos de cada trabajo del portal:
 
 Se consideran incompatibles la eliminación de operaciones o campos, los cambios de tipo, los campos nuevos obligatorios, las restricciones más estrictas y los cambios de autenticación, scopes, respuestas o enumeraciones. En respuestas, un valor de enumeración nuevo también se trata como incompatible salvo que el esquema lo declare extensible.
 
+**Severidades de oasdiff.** Con su configuración estándar, oasdiff 1.46.0 solo informa, sin bloquear, cuando se quita un campo opcional de una respuesta, una respuesta de error, un valor de enumeración o un scope. Ambos repositorios usan `--severity-levels` con la lista de `contract/incompatible-changes.txt` del portal y bloquean errores y advertencias. La versión de oasdiff se fija por SHA-256.
+
+**Control del portal.** `npm run contract:admit -- --candidate <carpeta> --channel <canal> --published <carpeta>` aplica las reglas de contenido, orden de activación, compatibilidad y versión. Termina con código 1 si rechaza el contrato o si falta el comparador. Admite `--decision <archivo>` y, para una reversión, `--restored <carpeta>`. `decision.json` contiene `contractSha256`, `reason` y `decidedAt`.
+
 Un cambio incompatible detiene la publicación y abre un issue. Francisco elige una salida:
 
 1. Corregir el contrato.

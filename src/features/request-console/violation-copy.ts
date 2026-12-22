@@ -9,6 +9,8 @@ const KEYWORDS: Readonly<Record<string, string>> = {
   const: "no es el valor esperado",
   minLength: "es demasiado corto",
   maxLength: "es demasiado largo",
+  minimum: "es menor que el mínimo",
+  maximum: "es mayor que el máximo",
   minItems: "necesita al menos un elemento",
 };
 

@@ -42,6 +42,8 @@ const noComments = {
   }),
 };
 
+const NETWORK_GLOBALS = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"];
+
 const loops = ["ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement"];
 
 export default defineConfig([
@@ -55,6 +57,9 @@ export default defineConfig([
       "no-restricted-syntax": ["error", ...loops.map((selector) => ({ selector, message: "Use a declarative form." }))],
       "no-else-return": ["error", { allowElseIf: false }],
       eqeqeq: "error",
+      "no-eval": "error",
+      "no-implied-eval": "error",
+      "no-new-func": "error",
       complexity: ["error", 10],
       "max-depth": ["error", 2],
       "max-params": ["error", 4],
@@ -65,6 +70,16 @@ export default defineConfig([
   {
     files: ["src/**", "scripts/**"],
     rules: { "max-lines-per-function": ["error", 30] },
+  },
+  {
+    files: ["src/**"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...NETWORK_GLOBALS.map((name) => ({ name, message: "The portal never sends what the reader writes." })),
+      ],
+      "no-restricted-properties": ["error", { object: "navigator", property: "sendBeacon" }],
+    },
   },
   ...Object.entries(ALLOWED_LAYERS).map(layerBoundary),
 ]);

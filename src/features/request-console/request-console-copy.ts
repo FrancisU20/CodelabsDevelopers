@@ -1,7 +1,10 @@
 export const REQUEST_CONSOLE_COPY = {
-  notice: "Simulación en tu navegador. No envía datos ni usa credenciales.",
+  notice: "Demostración local: no envía datos ni usa credenciales. Comprueba el formato de la solicitud, no los totales ni otras reglas de negocio.",
   simulator: "Simulador",
   scenario: "Escenario",
+  successes: "Respuestas correctas",
+  errors: "Errores",
+  simulated: "simulada",
   language: "Lenguaje",
   parameters: "Parámetros",
   body: "Cuerpo JSON",
@@ -11,6 +14,6 @@ export const REQUEST_CONSOLE_COPY = {
   request: "Solicitud",
   response: "Respuesta simulada",
   headers: "Cabeceras",
-  invalidBody: "El cuerpo no cumple el contrato. La API no indica el campo; esta ayuda es solo del simulador.",
+  invalidRequest: "La solicitud no cumple el contrato. La API no indica el campo; esta ayuda es solo del simulador.",
   next: "Siguiente paso",
 } as const;

@@ -1,3 +1,5 @@
+import { completeScenarios } from "./complete-scenarios";
+import { embedSchemas } from "./embed-schemas";
 import { HTTP_METHODS, type HttpMethod } from "./http-method";
 import type { OpenApiDocument } from "./openapi/openapi-document";
 import type { OpenApiHeader } from "./openapi/openapi-header";
@@ -20,7 +22,13 @@ const readTag = (document: OpenApiDocument, [name]: readonly string[]): string =
 const readParameters = (document: OpenApiDocument, operation: OpenApiOperation): OperationParameter[] =>
   (operation.parameters ?? [])
     .map((node) => resolveReference<OpenApiParameter>(document, node))
-    .map(({ name, in: location, required = false, description = "" }) => ({ name, location, required, description }));
+    .map(({ name, in: location, required = false, description = "", schema }) => ({
+      name,
+      location,
+      required,
+      description,
+      schema: embedSchemas(document, schema),
+    }));
 
 const readHeaders = (document: OpenApiDocument, headers: OpenApiResponse["headers"]): ResponseHeader[] =>
   Object.entries(headers ?? {}).map(([name, node]) => ({
@@ -49,19 +57,22 @@ const readOperation = (
   path: string,
   method: HttpMethod,
   operation: OpenApiOperation,
-): PublicOperation => ({
-  id: operation.operationId,
-  title: operation.summary,
-  tag: readTag(document, operation.tags),
-  method,
-  path,
-  availability: operation["x-codelabs-availability"],
-  securitySchemes: (operation.security ?? []).flatMap((requirement) => Object.keys(requirement)),
-  parameters: readParameters(document, operation),
-  requestBody: readRequestBody(document, operation),
-  responses: readResponses(document, operation),
-  scenarios: operation["x-codelabs-scenarios"] ?? [],
-});
+): PublicOperation => {
+  const responses = readResponses(document, operation);
+  return {
+    id: operation.operationId,
+    title: operation.summary,
+    tag: readTag(document, operation.tags),
+    method,
+    path,
+    availability: operation["x-codelabs-availability"],
+    securitySchemes: (operation.security ?? []).flatMap((requirement) => Object.keys(requirement)),
+    parameters: readParameters(document, operation),
+    requestBody: readRequestBody(document, operation),
+    responses,
+    scenarios: completeScenarios(operation["x-codelabs-scenarios"] ?? [], responses),
+  };
+};
 
 export const readOperations = (document: OpenApiDocument): PublicOperation[] =>
   Object.entries(document.paths).flatMap(([path, item]) =>

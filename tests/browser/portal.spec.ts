@@ -26,6 +26,41 @@ test("simulator_RunScenario_ShowsResponseUsingOnlyPortalRequests", async ({ page
   expect(failures).toEqual([]);
 });
 
+test("simulator_NextStep_OpensTheLinkedScenario", async ({ page }) => {
+  await page.goto(`${CREATE_INVOICE}?escenario=accepted-external`);
+  await page.getByRole("button", { name: "Simular solicitud" }).click();
+
+  await page.getByRole("link", { name: "Siguiente paso" }).click();
+
+  await expect(page).toHaveURL(/get-document\?escenario=authorized-external$/);
+  await expect(page.getByLabel("Escenario")).toHaveValue("authorized-external");
+});
+
+test("simulator_EditedRequest_StaysInThePage", async ({ page }) => {
+  const marker = "<img src=x onerror=alert(1)>";
+  const sent: string[] = [];
+  const dialogs: string[] = [];
+  page.on("request", (request) => sent.push(`${request.url()} ${request.postData() ?? ""}`));
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goto(CREATE_INVOICE);
+  await page.getByText("Editar solicitud").click();
+  await page.getByLabel("Idempotency-Key").fill(marker);
+  await page.getByLabel("Cuerpo JSON").fill(`{"externalId":"${marker}"}`);
+  await page.getByRole("button", { name: "Simular solicitud" }).click();
+
+  const simulator = page.getByRole("complementary", { name: "Emitir una factura" });
+  await expect(simulator.getByText("HTTP 400")).toBeVisible();
+  await expect(simulator.getByText("falta un campo obligatorio").first()).toBeVisible();
+  const kept = await page.evaluate(() =>
+    JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href]),
+  );
+  expect([...sent, kept].filter((text) => decodeURIComponent(text).includes("onerror"))).toEqual([]);
+  expect(dialogs).toEqual([]);
+});
+
 test("securityPolicy_ScriptCallsAnotherOrigin_IsBlockedByTheBrowser", async ({ page }) => {
   await page.goto(CREATE_INVOICE);
 

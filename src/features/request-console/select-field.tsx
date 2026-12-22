@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { SelectOption } from "./select-option";
+import { SelectOptions } from "./select-options";
 
 type SelectFieldProps = {
   readonly label: string;
@@ -22,11 +23,7 @@ export const SelectField = ({ label, isLabelHidden = false, value, options, onCh
         onChange={({ target }) => onChange(target.value)}
         className="min-h-9 w-full rounded-md border bg-fd-background px-2.5 text-sm text-fd-foreground"
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        <SelectOptions options={options} />
       </select>
     </div>
   );

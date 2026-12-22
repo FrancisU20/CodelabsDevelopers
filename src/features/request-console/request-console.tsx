@@ -2,6 +2,7 @@ import type { PublicOperation } from "@/contract/public-operation";
 import { createHttpRequest } from "@/request/create-http-request";
 import { CodePanel } from "./code-panel";
 import { ConsoleActions } from "./console-actions";
+import { createScenarioOptions } from "./create-scenario-options";
 import { REQUEST_CONSOLE_COPY } from "./request-console-copy";
 import { RequestEditor } from "./request-editor";
 import { ResponsePanel } from "./response-panel";
@@ -15,7 +16,6 @@ type RequestConsoleProps = {
 
 export const RequestConsole = ({ operation, operationUrls }: RequestConsoleProps) => {
   const { draft, scenario, response, ...actions } = useRequestConsole(operation);
-  const scenarios = operation.scenarios.map(({ id, title }) => ({ value: id, label: title }));
   return (
     <div className="not-prose space-y-4">
       <CodePanel request={createHttpRequest(operation, draft)} />
@@ -23,7 +23,7 @@ export const RequestConsole = ({ operation, operationUrls }: RequestConsoleProps
         <SelectField
           label={REQUEST_CONSOLE_COPY.scenario}
           value={scenario?.id ?? ""}
-          options={scenarios}
+          options={createScenarioOptions(operation.scenarios)}
           onChange={actions.selectScenario}
         />
         <RequestEditor

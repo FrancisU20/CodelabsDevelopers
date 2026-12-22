@@ -29,6 +29,6 @@ export const ResponsePanel = ({ response, operationUrls }: ResponsePanelProps) =
         </div>
       ))}
     </dl>
-    <NextStep url={response.next === null ? undefined : operationUrls[response.next.operation]} />
+    <NextStep next={response.next} operationUrls={operationUrls} />
   </div>
 );

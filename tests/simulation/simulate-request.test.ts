@@ -31,4 +31,27 @@ describe("simulateRequest", () => {
 
     expect(response).toMatchObject({ status: 400, violations: [{ location: "#", keyword: "json" }] });
   });
+
+  it.each([
+    ["AboveMaximum", { limit: "500" }, 400, [{ location: "#/limit", keyword: "maximum" }]],
+    ["NotANumber", { limit: "diez" }, 400, [{ location: "#/limit", keyword: "type" }]],
+    ["WithinRange", { limit: "50" }, 200, []],
+    ["Empty", { limit: "" }, 200, []],
+  ])("simulateRequest_ParameterIs%s_ReturnsMatchingStatus", (_case, parameters, status, violations) => {
+    const sample = cases.find(({ name }) => name === "listChanges/page");
+    if (sample === undefined) throw new Error("Missing scenario");
+
+    const response = simulateRequest(sample.operation, { parameters, body: "" }, sample.scenario);
+
+    expect(response).toMatchObject({ status, violations });
+  });
+
+  it("scenarios_EveryResponseExample_CanBeSimulated", () => {
+    const examples = operations.flatMap(({ id, responses }) =>
+      responses.flatMap(({ status, body }) => (body?.examples ?? []).map(({ name }) => `${id}/${status}/${name}`)),
+    );
+    const simulated = new Set(cases.map(({ operation, scenario }) => `${operation.id}/${scenario.status}/${scenario.example}`));
+
+    expect(examples.filter((example) => !simulated.has(example))).toEqual([]);
+  });
 });

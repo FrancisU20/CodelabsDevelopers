@@ -1,3 +1,4 @@
+import { embedSchemas } from "./embed-schemas";
 import type { NamedExample } from "./named-example";
 import type { OpenApiContent } from "./openapi/openapi-content";
 import type { OpenApiDocument } from "./openapi/openapi-document";
@@ -14,7 +15,7 @@ export const readBody = (document: OpenApiDocument, content: OpenApiContent | un
   };
   return {
     mediaType,
-    schema: { ...schema, components: { schemas: document.components?.schemas ?? {} } },
+    schema: embedSchemas(document, schema),
     examples: Object.entries(examples).map(readExample),
   };
 };

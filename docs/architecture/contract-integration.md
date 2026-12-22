@@ -89,6 +89,8 @@ x-codelabs-scenarios:
 
 `request`, `headers` y `next` son opcionales. `request` elige un ejemplo de solicitud, `headers` declara cabeceras que el código emite (`Location`, `Idempotent-Replay`, `Retry-After`) y `next` apunta a la operación y el escenario siguientes. El simulador responde una llamada a la vez.
 
+Cada ejemplo de respuesta sin escenario declarado se ofrece igualmente en el simulador, con su `summary` como título. Cuando la solicitud no cumple el esquema, el simulador usa el ejemplo `invalidRequest` de la respuesta `400`.
+
 `example` apunta a un ejemplo con nombre de esa misma respuesta. El backend prueba que todas las referencias existan y cumplan el esquema. Una extensión desconocida se ignora con advertencia.
 
 ## 5. Flujo

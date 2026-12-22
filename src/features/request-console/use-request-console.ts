@@ -1,36 +1,41 @@
 import { useState } from "react";
 import type { PublicOperation } from "@/contract/public-operation";
 import { createRequestDraft } from "@/request/create-request-draft";
+import type { RequestDraft } from "@/request/request-draft";
 import type { SimulatedResponse } from "@/simulation/simulated-response";
 import { simulateRequest } from "@/simulation/simulate-request";
+import { scenarioLocation } from "./scenario-location";
+import { useLinkedScenario } from "./use-linked-scenario";
+
+const NO_EDITS: Partial<RequestDraft> = {};
 
 export const useRequestConsole = (operation: PublicOperation) => {
-  const initial = operation.scenarios[0];
-  const [scenario, setScenario] = useState(initial);
-  const [draft, setDraft] = useState(() => createRequestDraft(operation, initial?.request));
+  const scenario = useLinkedScenario(operation);
+  const [edits, setEdits] = useState(NO_EDITS);
   const [response, setResponse] = useState<SimulatedResponse | null>(null);
+  const draft = { ...createRequestDraft(operation, scenario?.request), ...edits };
 
-  const selectScenario = (id: string) => {
-    const selected = operation.scenarios.find((entry) => entry.id === id);
-    setScenario(selected);
+  const edit = (change: Partial<RequestDraft>) => {
+    setEdits((current) => ({ ...current, ...change }));
     setResponse(null);
-    if (selected?.request !== undefined) {
-      setDraft(({ parameters }) => ({ ...createRequestDraft(operation, selected.request), parameters }));
-    }
   };
 
   return {
     draft,
     scenario,
     response,
-    selectScenario,
+    selectScenario: (id: string) => {
+      const selected = operation.scenarios.find((entry) => entry.id === id);
+      if (selected?.request !== undefined) setEdits(({ parameters = {} }) => ({ parameters }));
+      setResponse(null);
+      scenarioLocation.write(id);
+    },
     reset: () => {
-      setDraft(createRequestDraft(operation, scenario?.request));
+      setEdits(NO_EDITS);
       setResponse(null);
     },
-    setParameter: (name: string, value: string) =>
-      setDraft((current) => ({ ...current, parameters: { ...current.parameters, [name]: value } })),
-    setBody: (body: string) => setDraft((current) => ({ ...current, body })),
+    setParameter: (name: string, value: string) => edit({ parameters: { ...draft.parameters, [name]: value } }),
+    setBody: (body: string) => edit({ body }),
     run: () => setResponse(scenario === undefined ? null : simulateRequest(operation, draft, scenario)),
   };
 };

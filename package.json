@@ -11,6 +11,7 @@
     "lint": "eslint --max-warnings 0 .",
     "test": "vitest run",
     "unused": "knip",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run unused",
     "test:browser": "playwright test",
     "contract:admit": "tsx scripts/admit-contract.ts",
     "guides:review": "tsx scripts/review-guides.ts",

@@ -47,7 +47,7 @@ const NETWORK_GLOBALS = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"];
 const loops = ["ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement"];
 
 export default defineConfig([
-  globalIgnores([".next/**", "out/**", "test-results/**", "playwright-report/**", "next-env.d.ts", ".source/**"]),
+  globalIgnores([".next/**", "out/**", "test-results/**", "playwright-report/**", "next-env.d.ts", ".source/**", "infra/cdk.out/**"]),
   ...tseslint.configs.strict,
   reactHooks.configs.flat.recommended,
   {
@@ -68,7 +68,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**", "scripts/**"],
+    files: ["src/**", "scripts/**", "infra/**"],
     rules: { "max-lines-per-function": ["error", 30] },
   },
   {
@@ -80,6 +80,10 @@ export default defineConfig([
       ],
       "no-restricted-properties": ["error", { object: "navigator", property: "sendBeacon" }],
     },
+  },
+  {
+    files: ["infra/edge/**"],
+    rules: { "@typescript-eslint/no-unused-vars": ["error", { varsIgnorePattern: "^handler$" }] },
   },
   ...Object.entries(ALLOWED_LAYERS).map(layerBoundary),
 ]);

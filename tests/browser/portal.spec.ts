@@ -189,11 +189,16 @@ test("metadata_EveryPage_DescribesItselfForSearchAndSharing", async ({ page }) =
   expect(new Set(summaries.map(([title]) => title)).size).toBe(summaries.length);
 });
 
-test("indexing_ProvisionalContract_StaysOutOfSearchEngines", async ({ page, request }) => {
+test("channel_Contract_DecidesSearchVisibilityAndPreviewNotice", async ({ page, request }) => {
+  const isReleased = process.env.CONTRACT_CHANNEL === "production";
   await page.goto("/invoicing");
 
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  expect(await (await request.get("/robots.txt")).text()).not.toContain("Sitemap");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    isReleased ? "index, follow" : "noindex, nofollow",
+  );
+  expect((await (await request.get("/invoicing/primera-factura")).text()).includes("La API está en vista previa")).toBe(!isReleased);
+  expect((await (await request.get("/robots.txt")).text()).includes("Sitemap")).toBe(isReleased);
 });
 
 test("copyButton_Click_CopiesTheVisibleCode", async ({ page, context }) => {

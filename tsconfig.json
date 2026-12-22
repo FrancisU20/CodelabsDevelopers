@@ -42,6 +42,7 @@
     "**/*.mts"
   ],
   "exclude": [
+    "infra",
     "node_modules",
     "out"
   ]

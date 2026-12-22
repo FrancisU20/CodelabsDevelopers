@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { isIndexable, SITE_NAME, SITE_URL } from "@/composition/site";
+import { isReleased, SITE_NAME, SITE_URL } from "@/composition/site";
 import { PortalProvider } from "@/features/shell/portal-provider";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/global.css";
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   icons: "/codelabs-mark.svg",
-  robots: { index: isIndexable, follow: isIndexable },
+  robots: { index: isReleased, follow: isReleased },
 };
 
 const RootLayout = ({ children }: { readonly children: ReactNode }) => (

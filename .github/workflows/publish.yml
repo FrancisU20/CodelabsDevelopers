@@ -1,0 +1,209 @@
+name: Publish
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  SITE_URL: https://developers.codelabsecuador.com
+
+jobs:
+  resolve:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.pin.outputs.action || steps.contract.outputs.action }}
+      pin: ${{ steps.pin.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "22.23.3"
+          package-manager-cache: false
+      - name: Read the live release
+        run: scripts/publication/read-live-release.sh
+      - name: Read the pinned release
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publication/resolve-pin.sh | tee --append "$GITHUB_OUTPUT"
+      - name: Create a contract reader token
+        id: reader
+        if: steps.pin.outputs.action == ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        with:
+          client-id: ${{ vars.CONTRACT_READER_CLIENT_ID }}
+          private-key: ${{ secrets.CONTRACT_READER_KEY }}
+          owner: FrancisU20
+          repositories: CodelabsElectronicInvoicing
+          permission-contents: read
+      - name: Resolve the contract
+        id: contract
+        if: steps.pin.outputs.action == ''
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          node scripts/resolve-publication.ts --commit "$GITHUB_SHA" | tee --append "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.contract.outputs.action == 'publish'
+        with:
+          name: contract
+          path: contract-release
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: resolve
+    if: needs.resolve.outputs.action == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CONTRACT_DIRECTORY: contract-release/candidate
+      CONTRACT_CHANNEL: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: contract
+          path: contract-release
+      - uses: ./.github/actions/setup-portal
+      - run: scripts/publication/admit-candidate.sh
+      - run: npm run verify
+      - run: npm run build
+      - run: npm run test:browser
+      - name: Pack the site
+        run: |
+          set -euo pipefail
+          node scripts/describe-release.ts --commit "$GITHUB_SHA" > out/release.json
+          tar --create --gzip --file site.tar.gz --directory out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: site
+          path: |
+            site.tar.gz
+            guides-review.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  restore:
+    needs: resolve
+    if: needs.resolve.outputs.action == 'restore'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PORTAL_RELEASE: ${{ needs.resolve.outputs.pin }}
+        run: gh release download "$PORTAL_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern site.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: site
+          path: site.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: [resolve, build, restore]
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.restore.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/publication
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: site
+      - run: mkdir site && tar --extract --gzip --file site.tar.gz --directory site
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
+        with:
+          role-to-assume: ${{ vars.AWS_PUBLISHER_ROLE }}
+          role-session-name: portal-${{ github.run_id }}
+          aws-region: us-east-1
+      - run: scripts/publication/upload-site.sh site
+      - run: scripts/publication/verify-live-site.sh site
+      - run: scripts/publication/confirm-release.sh site
+
+  record:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: site
+      - name: Record the publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tar --extract --gzip --file site.tar.gz ./release.json
+          tag="portal-$(jq --raw-output .activationSequence release.json)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" site.tar.gz release.json --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$tag" --notes "$(jq . release.json)"
+
+  report:
+    needs: [resolve, build, restore, deploy, record]
+    if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || needs.build.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/publication
+      - name: Report the failed publication
+        if: contains(needs.*.result, 'failure')
+        run: scripts/publication/open-issue.sh "Publicación del portal detenida" "El sitio vigente no se confirmó con la versión nueva. Detalle en $RUN_URL"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: ${{ !cancelled() && needs.build.result == 'success' }}
+        with:
+          name: site
+      - name: Report the guides to review
+        if: ${{ !cancelled() && needs.build.result == 'success' }}
+        run: |
+          set -euo pipefail
+          guides="$(grep '^REVIEW ' guides-review.txt || true)"
+          [[ -z "$guides" ]] || scripts/publication/open-issue.sh "Guías por revisar tras un cambio de contrato" "$guides"

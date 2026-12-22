@@ -207,12 +207,12 @@ La automatización guarda la huella de cada referencia. Si cambia, abre un issue
 | Dos ejecuciones simultáneas | Grupo de concurrencia único, sin cancelar la que está en curso. Toda ejecución construye el `master` vigente con la mayor secuencia, así que reemplazar una en espera no pierde nada |
 | Digest, procedencia o esquema inválido | No publica y abre un issue |
 | Fallo de QA | Se conserva el sitio vigente |
-| Fallo durante la subida | Primero recursos con hash sin borrar los anteriores, después HTML y al final `release.json`. La limpieza de recursos antiguos es posterior. Se repite o se restaura la release anterior del portal |
+| Fallo durante la subida | Primero recursos con hash sin borrar los anteriores, después HTML y al final `release.json`. Los recursos con hash no se borran, y el rol de publicación tiene denegado hacerlo. Se repite o se restaura la release anterior del portal |
 | Desfase mayor a 24 horas | Issue único de desincronización |
 
 **Reversión de la API.** El backend copia byte a byte el `openapi.json` de la secuencia anterior y lo publica con una secuencia mayor, `activationKind: "rollback"` y `rollbackOf`. No se reutiliza la comprobación de HEAD de `master` del despliegue, porque una reversión parte de un commit anterior.
 
-**Reversión del portal.** Un archivo versionado en `master` fija la release `portal-*` que debe servirse. Mientras exista, las ejecuciones programadas la respetan. Si su contrato no corresponde a la API vigente, se exige corregir hacia adelante.
+**Reversión del portal.** El archivo `publication/pinned-release` en `master` fija la release `portal-*` que debe servirse. Mientras exista, las ejecuciones programadas la respetan. Si su contrato no corresponde a la API vigente, se exige corregir hacia adelante.
 
 Cada release `portal-*` conserva versión del portal, commit, versión de API, commit del backend, digest, secuencia y resultado de la verificación en vivo.
 
@@ -224,7 +224,7 @@ Hasta la primera activación, el portal usa `contract/provisional/` con la misma
 
 - La API se despliega hoy de forma manual y el workflow solo verifica el build. La activación registra una comprobación del operador, no una lectura automática de AWS.
 - No se ha confirmado que GitHub Free ofrezca attestations de procedencia en repositorios privados. El diseño no depende de ellas.
-- Las releases inmutables deben activarse en el backend. Si no están disponibles, el portal guarda el primer digest visto por secuencia y rechaza cambios.
+- Las releases inmutables deben activarse en el backend. El portal rechaza una release de contrato que no lo sea.
 
 ## 14. Criterio de aceptación conjunto
 

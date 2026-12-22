@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: publish
+  group: publish${{ github.run_attempt > 1 && format('-rerun-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 permissions: {}
@@ -44,8 +44,6 @@ jobs:
         run: scripts/publication/read-live-release.sh
       - name: Read the pinned release
         id: pin
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: scripts/publication/resolve-pin.sh | tee --append "$GITHUB_OUTPUT"
       - name: Create a contract reader token
         id: reader

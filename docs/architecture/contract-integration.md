@@ -210,13 +210,13 @@ La automatización guarda la huella de cada referencia. Si cambia, abre un issue
 | Digest, procedencia o esquema inválido | No publica y abre un issue |
 | Fallo de QA | Se conserva el sitio vigente |
 | Fallo durante la subida | Primero recursos con hash sin borrar los anteriores, después HTML y al final `release.json`. Los recursos con hash no se borran, y el rol de publicación tiene denegado hacerlo. El `release.json` anterior queda vigente, así que la siguiente ejecución vuelve a publicar. Para volver atrás se fija la release anterior |
-| Repetición de una ejecución de GitHub | No resuelve ni sube nada, para no deshacer una reversión. Se lanza una ejecución nueva |
+| Repetición de una ejecución de GitHub | No resuelve ni sube nada, para no deshacer una reversión. Tampoco desplaza a una ejecución en espera. Se lanza una ejecución nueva |
 | El sitio no tiene `release.json` | Se publica por primera vez si no hay releases `portal-*`. Si las hay, se detiene hasta fijar una |
 | Desfase mayor a 24 horas | Issue único de desincronización |
 
 **Reversión de la API.** El backend copia byte a byte el `openapi.json` de la secuencia anterior y lo publica con una secuencia mayor, `activationKind: "rollback"` y `rollbackOf`. No se reutiliza la comprobación de HEAD de `master` del despliegue, porque una reversión parte de un commit anterior.
 
-**Reversión del portal.** El archivo `publication/pinned-release` en `master` fija la release `portal-*` que debe servirse. Mientras exista, las ejecuciones programadas la respetan. Un cambio en `master` o un lanzamiento manual la restaura siempre, aunque `release.json` coincida. Si su contrato no corresponde a la API vigente, se exige corregir hacia adelante.
+**Reversión del portal.** El archivo `publication/pinned-release` en `master` fija la release `portal-*` que debe servirse. Mientras exista, toda ejecución la restaura de nuevo, también las programadas, aunque `release.json` coincida. Así se completa una restauración que falló a medias. Si su contrato no corresponde a la API vigente, se exige corregir hacia adelante.
 
 Cada release `portal-*` conserva versión del portal, commit, versión de API, commit del backend, digest, secuencia y resultado de la verificación en vivo.
 

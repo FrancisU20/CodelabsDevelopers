@@ -40,19 +40,13 @@ it.each([
 });
 
 it.each([
-  ["push", "same", "restore"],
-  ["workflow_dispatch", "same", "restore"],
-  ["schedule", "same", "none"],
-  ["schedule", "other", "restore"],
-])("resolvePin_%s_With %s release_Decides %s", (event, live, action) => {
-  const { stdout } = runPublicationScript({
-    script: "resolve-pin.sh",
-    commands: { gh: "mkdir pinned && printf same > pinned/release.json" },
-    files: { ...PIN, "live-release.json": live },
-    env: { GITHUB_EVENT_NAME: event },
-  });
+  ["PinnedRelease", PIN, "tag=portal-12-345-1\naction=restore\n", 0],
+  ["InvalidRelease", { "publication/pinned-release": "latest" }, "", 1],
+  ["NoPin", {}, "", 0],
+])("resolvePin_%s_DecidesTheRestore", (_name, files, output, status) => {
+  const run = runPublicationScript({ script: "resolve-pin.sh", commands: {}, files: { ...files, "live-release.json": "{}" } });
 
-  expect(stdout).toBe(`tag=portal-12-345-1\naction=${action}\n`);
+  expect([run.stdout, run.status]).toEqual([output, status]);
 });
 
 it.each([

@@ -1,0 +1,19 @@
+:root {
+  --brand: #4f46e5;
+  --brand-deep: #3f37c9;
+  --lavender: #e8e6ff;
+  --ink: #17182c;
+  --ink-muted: #474a60;
+  --panel: #eef0f8;
+  --panel-soft: #f8f9fd;
+  --line: #dfe1ec;
+  --night: #1b1a4a;
+  --night-deep: #0e0d2b;
+  --night-raised: #15143a;
+  --night-abyss: #090820;
+  --night-line: #2b2a5c;
+  --night-soft: #2e2c78;
+  --night-text: #eceafc;
+  --night-muted: #b5b4d6;
+  --night-accent: #b9b6ff;
+}

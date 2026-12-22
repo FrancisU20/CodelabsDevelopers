@@ -1,0 +1,55 @@
+---
+title: Estados de una factura
+description: Qué significa cada valor de fiscalStatus y qué debe hacer tu sistema.
+contractRefs:
+  - operation: getDocument
+  - schema: FiscalStatus
+  - schema: Document
+---
+
+`fiscalStatus` indica en qué punto está la factura. Tu sistema solo debe tratarla como autorizada cuando el valor es `AUTHORIZED`.
+
+## En proceso
+
+No vuelvas a emitir la factura. La API continúa sola.
+
+| Estado | Significado |
+|---|---|
+| `ACCEPTED` | La API la registró |
+| `ORDER_HOLD` | Espera una factura anterior de su serie |
+| `NUMBER_CLAIMED` | Tiene un número reservado |
+| `SIGNED` | El XML está firmado |
+| `SUBMITTING` | Se está enviando al SRI |
+| `SRI_RECEIVED` | El SRI la recibió |
+| `AUTH_PENDING` | El SRI todavía no resuelve la autorización |
+| `RECONCILING` | La API está comprobando el resultado con el SRI |
+
+<Callout title="Código 70 del SRI">
+  Significa que el SRI ya está procesando esa clave de acceso. No es un rechazo. La API sigue consultando hasta conocer el resultado.
+</Callout>
+
+## Autorizada
+
+| Estado | Significado |
+|---|---|
+| `AUTHORIZED` | El SRI la autorizó. Ya puedes descargar el XML autorizado |
+
+## Requiere atención
+
+| Estado | Significado | Qué hacer |
+|---|---|---|
+| `GAP_DECISION_REQUIRED` | Falta un número anterior en la serie | Envía la factura que falta. Consulta [Numeración](/invoicing/numeracion) |
+| `CONFLICT` | La serie no permite emitirla | Revisa `errorCode` en [Numeración](/invoicing/numeracion) |
+| `RETURNED` | El SRI la devolvió | Contacta a Codelabs con el `id` |
+| `NOT_AUTHORIZED` | El SRI no la autorizó | Contacta a Codelabs con el `id` |
+
+La API todavía no informa el motivo del SRI en `RETURNED` y `NOT_AUTHORIZED`. No emitas otra factura por la misma venta hasta conocerlo.
+
+`404 ADMISSION_NOT_CONFIRMED` significa que la admisión sigue pendiente o no se completó (`ABANDONED`). Repite la emisión con la misma clave: la respuesta te dirá cuál de los dos casos es. Consulta [Reintentos](/invoicing/reintentos).
+
+## Cómo seguir los cambios
+
+- **Pocas facturas:** consulta cada documento y aumenta la espera entre consultas.
+- **Muchas facturas:** usa la [sincronización](/invoicing/sincronizacion), que devuelve los cambios de todo el emisor.
+
+Un error al consultar no cambia el estado de la factura. Conserva el último que conocías y vuelve a consultar.

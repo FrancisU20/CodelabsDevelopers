@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "fumadocs-openapi/css/preset.css";
+@import "./tokens.css";
+
+@theme {
+  --color-green-600: #166534;
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-hover: var(--brand-hover);
+  --color-code-surface: var(--code-surface);
+}
+
+:root {
+  --brand-text: var(--brand);
+  --brand-hover: var(--brand-deep);
+  --code-surface: var(--night-deep);
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: var(--ink);
+  --color-fd-muted: var(--panel);
+  --color-fd-muted-foreground: var(--ink-muted);
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: var(--ink);
+  --color-fd-card: var(--panel-soft);
+  --color-fd-card-foreground: var(--ink);
+  --color-fd-border: var(--line);
+  --color-fd-primary: var(--brand);
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: var(--panel);
+  --color-fd-secondary-foreground: var(--ink);
+  --color-fd-accent: var(--lavender);
+  --color-fd-accent-foreground: var(--brand-deep);
+  --color-fd-ring: var(--brand);
+}
+
+.dark {
+  --brand-text: var(--night-accent);
+  --brand-hover: var(--night-text);
+  --code-surface: var(--night-abyss);
+  --color-fd-background: var(--night-deep);
+  --color-fd-foreground: var(--night-text);
+  --color-fd-muted: var(--night);
+  --color-fd-muted-foreground: var(--night-muted);
+  --color-fd-popover: var(--night-raised);
+  --color-fd-popover-foreground: var(--night-text);
+  --color-fd-card: var(--night-raised);
+  --color-fd-card-foreground: var(--night-text);
+  --color-fd-border: var(--night-line);
+  --color-fd-primary: var(--night-accent);
+  --color-fd-primary-foreground: var(--night-deep);
+  --color-fd-secondary: var(--night);
+  --color-fd-secondary-foreground: var(--night-text);
+  --color-fd-accent: var(--night-soft);
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-ring: var(--night-accent);
+}
+
+html:not(.dark) .dark {
+  --code-surface: var(--night-deep);
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: var(--night);
+  --color-fd-secondary: var(--night);
+  --color-fd-muted-foreground: var(--night-muted);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+code,
+pre {
+  font-variant-ligatures: none;
+}
+
+#nd-page > .prose {
+  margin-bottom: 2rem;
+}

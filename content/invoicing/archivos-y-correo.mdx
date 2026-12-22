@@ -1,0 +1,54 @@
+---
+title: Archivos y correo
+description: Descarga el XML y el RIDE, y conoce cómo llega la factura al comprador.
+contractRefs:
+  - operation: getDeliveryCapacity
+  - operation: createDownloadUrl
+  - schema: DownloadRequest
+  - schema: DownloadUrl
+  - schema: InvoiceRequest#/properties/deliveryEmail
+  - schema: DeliveryCapacity
+---
+
+## Descarga un archivo
+
+Pide un enlace con el archivo que necesitas en `variant`:
+
+| `variant` | Archivo | Disponible |
+|---|---|---|
+| `signed` | XML firmado, comprimido en gzip | Desde que se firma |
+| `authorized` | XML autorizado por el SRI, comprimido en gzip | Desde `AUTHORIZED` |
+| `ride` | Representación impresa en PDF | Cuando la API la genera, después de firmar |
+
+<RequestExample operation="createDownloadUrl" />
+
+El enlace vence en cinco minutos como máximo. Descarga el archivo de inmediato y guárdalo en tu sistema. No guardes el enlace ni lo envíes al comprador.
+
+El enlace ya contiene la autorización. No envíes la cabecera `Authorization` al descargar.
+
+```bash
+curl --fail --output factura.xml.gz "$DOWNLOAD_URL"
+gunzip factura.xml.gz
+```
+
+`404 ARTIFACT_NOT_AVAILABLE` significa que el archivo todavía no existe. Espera a que cambie el estado de la factura.
+
+## Entrega por correo
+
+Incluye `deliveryEmail` al emitir y la API enviará la factura al comprador. Puede hacerlo antes de que el SRI la autorice.
+
+Un problema con el correo no afecta el estado fiscal. Si la entrega queda en espera, la [sincronización](/invoicing/sincronizacion) publica `DELIVERY_DEFERRED`. Entrega entonces el RIDE por otro medio si el comprador lo necesita.
+
+## Capacidad de envío
+
+La [capacidad de entrega](/invoicing/referencia/emisores/get-delivery-capacity) indica si se pueden enviar correos:
+
+| `capacity` | Significado |
+|---|---|
+| `SUFFICIENT` | Hay capacidad |
+| `LOW` | Queda poca capacidad |
+| `EXHAUSTED` | No hay capacidad para otro envío |
+| `SUSPENDED` | La entrega del emisor está suspendida |
+| `UNKNOWN` | No hay un dato reciente |
+
+Puedes seguir emitiendo facturas con cualquiera de estos valores.

@@ -1,0 +1,51 @@
+{
+  "archivos-y-correo": {
+    "operation:getDeliveryCapacity": "6ae0e1488630ac2222e3a73db39ed8d0bf5385d5f4d2a09eb5cf8132ceba96dc",
+    "operation:createDownloadUrl": "643f1227e23d277f7366a97f04cd9a25f9c1309f5095de6afb9dc88edeb93fab",
+    "schema:DownloadRequest": "f53f43a568333c7acef3fee9f8216d246807a08adf3fe9c3e8edeeee9631b6a1",
+    "schema:DownloadUrl": "5bde7dfce61a833631b1fa4443b399d0bd3fb57be61a6a6e7009f9f4468868a5",
+    "schema:InvoiceRequest#/properties/deliveryEmail": "99de4b9e7a604cac37ce01fee3fccd42e913e364d1eec8776a39613ec91ce08d",
+    "schema:DeliveryCapacity": "e68ed1670e258aa673da1552db8dcabc6034e45890df2c62318598193bf3dc7b"
+  },
+  "autenticacion": {
+    "securityScheme:oauth": "715651dc7c736447284058124bcc7457cba0130061e2e3da4ac0f0d89285e926"
+  },
+  "convenciones": {
+    "schema:InvoiceRequest": "58c501cfd4ef6e37ba20d455ad0e3168278379722ad1f8e52406a33af17963ee",
+    "schema:InvoiceLine": "ec0dc2ef970fa77a24ee29d19e2ac28149eae480cf6864d7eacf2e78a35aa741",
+    "schema:InvoiceTax": "0107577fc4327bf2d4f71c83463bdf293b51904e92092ed4afc254423f48e371",
+    "schema:InvoicePayment": "864250b2ca9c8719483377982aec7af4a4f3f00773e7f8539ee6261a53ea1ab4"
+  },
+  "errores": {
+    "schema:Error": "b46d537a6e081e098a16a1b2b321392c055c3cb0674fac1492ed8ba985d1f0d3"
+  },
+  "estados": {
+    "operation:getDocument": "edf073bdbab18bd7b1d2d22d964270fb195f855920bc4ebcb5eb0359e69361a8",
+    "schema:FiscalStatus": "574929ba214313df047b1a2754a0c0edc2bea7a4a1ae7e824597404e9f0e1ebf",
+    "schema:Document": "9243b1dcc0aff1e334d8c8c57107f594275d348aa81e64c93496af2bebb3f190"
+  },
+  "numeracion": {
+    "operation:createInvoice": "fcacf935afca68525b66cbb40b11a6e251e2b0013b4a2d622837b17eb185979e",
+    "schema:InvoiceRequest#/properties/secuencial": "fd99dd470d8d8ed7e809117c37922044fdfec37538b6d915d982630761670310",
+    "schema:Document#/properties/secuencial": "06f5d4a22cc0b726175ef9008a9ecc33db95c966958580e0e31261297ee9a85f",
+    "schema:FeedEntry#/properties/errorCode": "7932dd219e1f43bced3453176a9a6e8bf2cb598fb02e035d5eccb2364f4d518a",
+    "schema:FeedEntry#/properties/missingSequential": "0fb325126ecd9f087351615114bd1953471c98c7b4d73fff34ff0bee9cbd9c25"
+  },
+  "primera-factura": {
+    "operation:createInvoice": "fcacf935afca68525b66cbb40b11a6e251e2b0013b4a2d622837b17eb185979e",
+    "operation:getDocument": "edf073bdbab18bd7b1d2d22d964270fb195f855920bc4ebcb5eb0359e69361a8",
+    "schema:InvoiceRequest": "58c501cfd4ef6e37ba20d455ad0e3168278379722ad1f8e52406a33af17963ee",
+    "schema:InvoiceLine": "ec0dc2ef970fa77a24ee29d19e2ac28149eae480cf6864d7eacf2e78a35aa741"
+  },
+  "reintentos": {
+    "operation:createInvoice": "fcacf935afca68525b66cbb40b11a6e251e2b0013b4a2d622837b17eb185979e",
+    "schema:InvoiceRequest#/properties/externalId": "091493b087f726db9ee5a0236ecacc33c850a9f92a9fa20446fd1eb9367460d9"
+  },
+  "sincronizacion": {
+    "operation:listChanges": "65ad38464f3c7c83d611931c7a6228ea92838b0625d6910edc02c7d5bb3c5327",
+    "operation:getSnapshot": "4b2e31b0ff6c03be3f8a0f83a88d524b9cab054477a428780bd152e688afc123",
+    "schema:FeedEntry": "ce63f50424fe970486dee68db6e42be0f38f48612eb088fe6b63595d24060dc7",
+    "schema:ChangePage": "4f8db11bd16b5658295336e11ca2913870601f0da53ea4e100b1aaaf9008a2a3",
+    "schema:Snapshot": "2c6e136e0174fe9a598f1ed827a565c8eeda6e893acd34cfe4892d9b16bbbe78"
+  }
+}

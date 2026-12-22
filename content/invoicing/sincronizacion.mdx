@@ -1,0 +1,46 @@
+---
+title: Sincronización
+description: Mantén tu sistema al día sin consultar cada factura por separado.
+contractRefs:
+  - operation: listChanges
+  - operation: getSnapshot
+  - schema: FeedEntry
+  - schema: ChangePage
+  - schema: Snapshot
+---
+
+La API guarda los cambios de estado de cada emisor en orden. Tu sistema los lee por páginas y continúa donde quedó. Necesitas el permiso `invoicing/feed.read`.
+
+## Primera carga
+
+1. Pide la [copia completa](/invoicing/referencia/sincronizacion/get-snapshot) sin `cursor`.
+2. Guarda el estado de cada documento.
+3. Mientras `nextPage` tenga valor, pide la página siguiente con ese valor en `cursor`.
+4. Al terminar, guarda `feedCursor`.
+
+## Cambios nuevos
+
+1. Pide los [cambios](/invoicing/referencia/sincronizacion/list-changes) con el último cursor guardado.
+2. Procesa `events` en el orden recibido.
+3. Guarda el `cursor` de la respuesta **en la misma transacción** que los cambios.
+4. Si `hasMore` es `true`, repite de inmediato. Si es `false`, espera antes de volver a consultar.
+
+Un fallo antes de guardar el cursor hace que recibas otra vez los mismos eventos. Usa `eventId` para descartar los que ya procesaste.
+
+Trata el cursor como un texto opaco. No lo construyas ni lo compartas entre emisores.
+
+## Qué trae cada cambio
+
+`fiscalStatus` contiene el [estado](/invoicing/estados) del documento. Algunos cambios traen más datos:
+
+| Campo | Aparece cuando |
+|---|---|
+| `errorCode` | El documento está en `CONFLICT` |
+| `missingSequential` | Falta un número en una serie externa |
+| `eventType: DELIVERY_DEFERRED` | El correo al comprador quedó en espera. El estado fiscal no cambia |
+
+## Si el cursor deja de servir
+
+Los cambios se conservan 30 días. Si tu cursor es más antiguo, la API responde `410 FEED_RESYNC_REQUIRED`. Repite la primera carga y continúa con el `feedCursor` nuevo.
+
+`503 FEED_SNAPSHOT_NOT_READY` indica que la copia completa todavía no está lista. Vuelve a pedirla más tarde.

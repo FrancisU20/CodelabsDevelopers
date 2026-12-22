@@ -1,0 +1,26 @@
+---
+title: Errores
+description: Códigos que devuelve la API y qué hacer con cada uno.
+contractRefs:
+  - schema: Error
+---
+
+Los errores usan un código HTTP y un cuerpo con `code`:
+
+```json
+{ "code": "INVALID_REQUEST" }
+```
+
+Toma decisiones con `code`, no solo con el código HTTP. La API no indica qué campo causó `INVALID_REQUEST` o `INVALID_INVOICE`. El simulador de la [referencia](/invoicing/referencia/facturas/create-invoice) señala los campos que no cumplen el formato.
+
+Al emitir una factura, `INVALID_REQUEST` también indica totales que no cuadran o un `secuencial` que no corresponde al [tipo de numeración](/invoicing/numeracion).
+
+Prepara tu sistema para recibir una respuesta sin `code`: un intermediario de red puede contestar antes que la API.
+
+## Códigos
+
+<ErrorCatalog />
+
+## Un rechazo del SRI no es un error de la API
+
+Si el SRI devuelve una factura, la consulta del documento responde `200` y el rechazo aparece en `fiscalStatus`. Consulta [Estados](/invoicing/estados).

@@ -1,0 +1,45 @@
+---
+title: Convenciones
+description: Formatos y reglas comunes a todas las operaciones de la API.
+contractRefs:
+  - schema: InvoiceRequest
+  - schema: InvoiceLine
+  - schema: InvoiceTax
+  - schema: InvoicePayment
+---
+
+## Solicitudes y respuestas
+
+Todas las rutas empiezan con `/v1` y usan HTTPS. Los cuerpos viajan en JSON con codificación UTF-8.
+
+Cada operación de la referencia muestra el permiso que necesita, sus parámetros, las cabeceras de respuesta y los códigos de error que puede devolver. El simulador usa los mismos datos y no hace llamadas a la API.
+
+## Importes y cantidades
+
+Envía los decimales como texto, con punto y sin separador de miles: `"1250.50"`. Un número JSON como `1250.50` se rechaza.
+
+| Campo | Decimales permitidos |
+|---|---|
+| `cantidad` y `precioUnitario` | Hasta 6 |
+| `descuento`, `tarifa` y `total` | Hasta 2 |
+
+La forma de calcular los totales está en [Emite tu primera factura](/invoicing/primera-factura#cómo-calcular-los-valores).
+
+## Textos
+
+- Quita los espacios al inicio y al final. La API rechaza la solicitud si los encuentra.
+- No incluyas saltos de línea ni tabulaciones en nombres y descripciones.
+- Omite los campos opcionales que no uses. No los envíes vacíos.
+
+## Fechas
+
+`fechaEmision` usa `dd/mm/aaaa`. Las marcas de tiempo de las respuestas están en UTC.
+
+## Campos desconocidos
+
+- **En tus solicitudes:** la API no avisa si envías un campo que no existe. Revisa los nombres con la referencia, sobre todo en los opcionales. El campo de más también cuenta como contenido al [repetir una solicitud](/invoicing/reintentos).
+- **En las respuestas:** ignora los campos que no conozcas para que una mejora de la API no detenga tu sistema.
+
+## Identificadores y cursores
+
+Trata `id`, `eventId` y `cursor` como textos opacos. No deduzcas información de su contenido ni de su longitud.

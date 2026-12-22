@@ -28,7 +28,7 @@ La forma de calcular los totales está en [Emite tu primera factura](/invoicing/
 ## Textos
 
 - Quita los espacios al inicio y al final. La API rechaza la solicitud si los encuentra.
-- No incluyas saltos de línea ni tabulaciones en nombres y descripciones.
+- No incluyas saltos de línea, tabulaciones ni espacios de no separación en nombres y descripciones. Suelen aparecer al copiar texto de Word o de una página web.
 - Omite los campos opcionales que no uses. No los envíes vacíos.
 
 ## Fechas
@@ -37,7 +37,7 @@ La forma de calcular los totales está en [Emite tu primera factura](/invoicing/
 
 ## Campos desconocidos
 
-- **En tus solicitudes:** la API no avisa si envías un campo que no existe. Revisa los nombres con la referencia, sobre todo en los opcionales. El campo de más también cuenta como contenido al [repetir una solicitud](/invoicing/reintentos).
+- **En tus solicitudes:** la API no avisa si envías un campo que no existe, salvo que su nombre tenga tildes, eñes u otros caracteres fuera de ASCII. En ese caso rechaza la solicitud. Revisa los nombres con la referencia, sobre todo en los opcionales. El campo de más también cuenta como contenido al [repetir una solicitud](/invoicing/reintentos).
 - **En las respuestas:** ignora los campos que no conozcas para que una mejora de la API no detenga tu sistema.
 
 ## Identificadores y cursores

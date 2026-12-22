@@ -29,7 +29,7 @@ Pide solo los permisos que usa tu sistema.
 | Permiso | Permite |
 |---|---|
 | `invoicing/documents.write` | Emitir facturas |
-| `invoicing/documents.read` | Consultar documentos, descargar archivos y ver la capacidad de correo |
+| `invoicing/documents.read` | Consultar documentos y descargar archivos |
 | `invoicing/feed.read` | Sincronizar cambios |
 
 El permiso no basta por sí solo: tu cliente también debe estar habilitado para el emisor.
@@ -39,7 +39,7 @@ El permiso no basta por sí solo: tu cliente también debe estar habilitado para
 | Respuesta | Qué hacer |
 |---|---|
 | `401` | Pide un token nuevo y repite la solicitud una vez. Si vuelve a fallar, revisa las credenciales. |
-| `403 INSUFFICIENT_SCOPE` | Pide el token con el permiso que indica la referencia. |
+| `403 INSUFFICIENT_SCOPE` o `403` con `message: "Forbidden"` | Pide el token con el permiso que indica la referencia. |
 | `403 ISSUER_NOT_PERMITTED` | Revisa `ISSUER_ID`. Tu cliente no está habilitado para ese emisor. |
 | `403 CLIENT_DISABLED` | Tu cliente está deshabilitado. Contacta a Codelabs. |
 

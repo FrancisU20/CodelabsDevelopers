@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 import { loadContract } from "@/contract/load-contract";
 import { createOperationIndex } from "@/features/api-reference/create-operation-index";
 import { listResponseHeaders } from "@/features/api-reference/list-response-headers";
-import { createSource, readProvisionalDocument } from "../support/contract-fixture";
+import { createSource, readPublishedDocument } from "../support/contract-fixture";
 
 const readOperation = async (operationId: string) => {
-  const { operations } = await loadContract(createSource(readProvisionalDocument()), "provisional");
+  const { operations } = await loadContract(createSource(readPublishedDocument()), "production");
   const operation = operations.find(({ id }) => id === operationId);
   if (operation === undefined) throw new Error(operationId);
   return operation;
@@ -15,8 +15,8 @@ it("listResponseHeaders_CreateInvoice_ReturnsHeadersWithTheirStatuses", async ()
   const headers = listResponseHeaders(await readOperation("createInvoice"));
 
   expect(headers.map(({ term, statuses }) => [term, statuses])).toEqual([
-    ["Location", [202]],
     ["Idempotent-Replay", [202]],
+    ["Location", [202]],
     ["Retry-After", [409]],
   ]);
 });

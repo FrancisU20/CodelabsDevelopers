@@ -197,7 +197,7 @@ test("metadata_EveryPage_DescribesItselfForSearchAndSharing", async ({ page }) =
 });
 
 test("channel_Contract_DecidesSearchVisibilityAndPreviewNotice", async ({ page, request }) => {
-  const isReleased = process.env.CONTRACT_CHANNEL === "production";
+  const isReleased = (process.env.CONTRACT_CHANNEL ?? "production") === "production";
   await page.goto("/invoicing");
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

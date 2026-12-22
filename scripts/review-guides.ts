@@ -13,8 +13,8 @@ const INDENT = 2;
 
 const { values } = parseArgs({
   options: {
-    candidate: { type: "string", default: "contract/provisional" },
-    channel: { type: "string", default: "provisional" },
+    candidate: { type: "string", default: "contract/production" },
+    channel: { type: "string", default: "production" },
     accept: { type: "boolean", default: false },
   },
 });

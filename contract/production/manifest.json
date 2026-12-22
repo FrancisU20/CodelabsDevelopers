@@ -1,0 +1,24 @@
+{
+  "activationKind": "release",
+  "activationSequence": 1,
+  "apiVersion": "0.1.0",
+  "backend": {
+    "commit": "a824bd6ab474bfaf81ee3535189ee9241801307a",
+    "ref": "refs/heads/master",
+    "repository": "FrancisU20/CodelabsElectronicInvoicing",
+    "runId": "50989062619"
+  },
+  "channel": "production",
+  "contract": {
+    "bytes": 71660,
+    "file": "openapi.json",
+    "openapi": "3.1.1",
+    "sha256": "c4d845417b5eb718ff2398302417fd99453e60d0630fb2a33f013cd0162bcb7a"
+  },
+  "deployment": {
+    "assemblyDigest": "e7d820cfb010de746b336b8c0ba29bd92dfbf0e06fdf926e7c9bd5b7707cb6c5",
+    "buildRunId": "50988191626",
+    "verifiedAt": "2026-12-22T06:19:29+00:00"
+  },
+  "manifestVersion": 1
+}

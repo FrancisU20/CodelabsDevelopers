@@ -5,12 +5,12 @@ import type { ContractSource } from "../../src/contract/contract-source.ts";
 import type { JsonObject } from "../../src/contract/json-object.ts";
 import type { OpenApiDocument } from "../../src/contract/openapi/openapi-document.ts";
 
-const PROVISIONAL = new URL("../../contract/provisional/", import.meta.url);
+const PUBLISHED = new URL("../../contract/production/", import.meta.url);
 
 const readJson = <Content>(file: string): Content =>
-  JSON.parse(readFileSync(new URL(file, PROVISIONAL), "utf8")) as Content;
+  JSON.parse(readFileSync(new URL(file, PUBLISHED), "utf8")) as Content;
 
-export const readProvisionalDocument = (): OpenApiDocument => readJson("openapi.json");
+export const readPublishedDocument = (): OpenApiDocument => readJson("openapi.json");
 
 export const createContractFiles = (document: object, overrides: Partial<ContractManifest> = {}) => {
   const bytes = new TextEncoder().encode(JSON.stringify(document));
@@ -26,9 +26,8 @@ export const createContractFiles = (document: object, overrides: Partial<Contrac
   return { manifest: JSON.stringify(manifest), document: bytes };
 };
 
-export const PRODUCTION_ORIGIN: Partial<ContractManifest> = {
-  channel: "production",
-  backend: { ...readJson<ContractManifest>("manifest.json").backend, ref: "refs/heads/master" },
+export const DEVELOPMENT_ORIGIN: Partial<ContractManifest> = {
+  backend: { ...readJson<ContractManifest>("manifest.json").backend, ref: "refs/heads/dev" },
 };
 
 export const createSource = (document: object, overrides?: Partial<ContractManifest>): ContractSource => ({
@@ -54,7 +53,7 @@ const addedOperation = {
   deprecated: true,
   tags: ["emisores"],
   security: [{ oauth: ["invoicing/documents.read"] }],
-  "x-codelabs-availability": "preview",
+  "x-codelabs-availability": "released",
   "x-codelabs-scenarios": [{ id: "notice", title: NOTICE, status: 200, example: "notice" }],
   responses: {
     401: { description: "Token no válido" },
@@ -82,9 +81,10 @@ const addedOperation = {
 } as const;
 
 export const createExtendedDocument = (): OpenApiDocument => {
-  const document = readProvisionalDocument();
+  const document = readPublishedDocument();
   return {
     ...document,
+    tags: [...(document.tags ?? []), { name: "emisores", "x-displayName": "Emisores" }],
     paths: { ...document.paths, "/v1/service-notice": { get: addedOperation } },
     components: { ...document.components, schemas: withAddedField(document.components?.schemas ?? {}) },
   };

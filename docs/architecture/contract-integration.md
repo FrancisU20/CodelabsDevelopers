@@ -93,6 +93,8 @@ Cada ejemplo de respuesta sin escenario declarado se ofrece igualmente en el sim
 
 `example` apunta a un ejemplo con nombre de esa misma respuesta. El backend prueba que todas las referencias existan y cumplan el esquema. Una extensión desconocida se ignora con advertencia.
 
+El portal muestra las operaciones según el orden de `tags` y, dentro de cada una, según el recorrido que declaran los enlaces `next` de los escenarios. El orden de las rutas en el archivo no importa.
+
 Cada operación declara todos sus parámetros. El portal rechaza `webhooks`, los parámetros comunes a una ruta y los métodos distintos de `get`, `post`, `put`, `patch` y `delete`, porque no los mostraría.
 
 ## 5. Flujo
@@ -220,9 +222,9 @@ La automatización guarda la huella de cada referencia. Si cambia, abre un issue
 
 Cada release `portal-*` conserva versión del portal, commit, versión de API, commit del backend, digest, secuencia y resultado de la verificación en vivo.
 
-## 12. Consumo provisional
+## 12. Copia local del contrato
 
-Hasta la primera activación, el portal usa `contract/provisional/` con la misma estructura y `channel: "provisional"`. El contrato se transcribe del código y cita archivo y línea en un documento aparte. El flujo de producción rechaza este canal, por lo que no puede publicarse por accidente. La sustitución cambia el origen y no el portal.
+`contract/production/` guarda, byte a byte, `openapi.json` y `manifest.json` de la última release `contract-*` revisada. Se usa en desarrollo, en las pruebas y en la revisión de las guías. La publicación no la lee: siempre toma la release vigente del backend. Al revisar las guías de un contrato nuevo se reemplazan ambos archivos y se guardan las huellas.
 
 ## 13. Límites conocidos
 

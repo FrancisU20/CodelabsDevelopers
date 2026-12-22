@@ -1,0 +1,2182 @@
+{
+  "components": {
+    "schemas": {
+      "AccessRejection": {
+        "description": "Rechazo de acceso. La puerta de entrada responde con `message`; la aplicación responde con `code`.",
+        "minProperties": 1,
+        "properties": {
+          "code": {
+            "description": "Código estable del error.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Mensaje de la puerta de entrada.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChangePage": {
+        "properties": {
+          "cursor": {
+            "description": "Guárdalo y envíalo en la siguiente consulta.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Cambios en orden.",
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            },
+            "type": "array"
+          },
+          "hasMore": {
+            "description": "Indica si quedan más cambios.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "events",
+          "cursor",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "ConflictCode": {
+        "description": "Motivo del conflicto. Solo aparece cuando `fiscalStatus` es `CONFLICT`.\n\n- `SEQUENTIAL_ALREADY_CLAIMED`: El secuencial ya pertenece a otro documento.\n- `SERIES_EXHAUSTED`: La serie no tiene más números.\n- `DATE_ORDER_VIOLATION`: La fecha es anterior a la última de la serie.",
+        "enum": [
+          "SEQUENTIAL_ALREADY_CLAIMED",
+          "SERIES_EXHAUSTED",
+          "DATE_ORDER_VIOLATION"
+        ],
+        "type": "string"
+      },
+      "Document": {
+        "properties": {
+          "errorCode": {
+            "$ref": "#/components/schemas/ConflictCode"
+          },
+          "fiscalStatus": {
+            "$ref": "#/components/schemas/FiscalStatus"
+          },
+          "id": {
+            "description": "Identificador del comprobante en la API.",
+            "type": "string"
+          },
+          "secuencial": {
+            "description": "Número secuencial de nueve dígitos asignado por la API. Solo aparece en series con numeración automática, cuando el documento ya tiene número.",
+            "pattern": "^[0-9]{9}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fiscalStatus"
+        ],
+        "type": "object"
+      },
+      "DownloadRequest": {
+        "properties": {
+          "variant": {
+            "description": "Archivo solicitado: `signed` XML firmado, `authorized` XML autorizado o `ride` representación impresa.",
+            "enum": [
+              "signed",
+              "authorized",
+              "ride"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant"
+        ],
+        "type": "object"
+      },
+      "DownloadUrl": {
+        "properties": {
+          "url": {
+            "description": "Enlace temporal de descarga, válido por un máximo de cinco minutos.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "description": "Código estable del error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "FeedEntry": {
+        "properties": {
+          "documentId": {
+            "description": "Identificador del comprobante.",
+            "type": "string"
+          },
+          "errorCode": {
+            "$ref": "#/components/schemas/ConflictCode"
+          },
+          "eventId": {
+            "description": "Identificador del evento. Úsalo para descartar repetidos.",
+            "type": "string"
+          },
+          "eventType": {
+            "description": "Tipo de evento adicional.",
+            "enum": [
+              "DELIVERY_DEFERRED"
+            ],
+            "type": "string"
+          },
+          "fiscalStatus": {
+            "$ref": "#/components/schemas/FiscalStatus"
+          },
+          "missingSequential": {
+            "description": "Secuencial que falta en la serie.",
+            "type": "integer"
+          },
+          "revision": {
+            "description": "Revisión del comprobante.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "seq": {
+            "description": "Posición del cambio.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "eventId",
+          "documentId",
+          "revision",
+          "fiscalStatus"
+        ],
+        "type": "object"
+      },
+      "FiscalStatus": {
+        "description": "Estado fiscal del comprobante.\n\n- `ACCEPTED`: Admitido de forma durable.\n- `ABANDONED`: Admisión abandonada.\n- `ORDER_HOLD`: Espera su turno en la serie.\n- `GAP_DECISION_REQUIRED`: Falta un secuencial anterior.\n- `NUMBER_CLAIMED`: Número reservado.\n- `CONFLICT`: Conflicto que requiere atención.\n- `SIGNED`: XML firmado.\n- `SUBMITTING`: Enviándose al SRI.\n- `SRI_RECEIVED`: Recibido por el SRI.\n- `RETURNED`: Devuelto por el SRI.\n- `RECONCILING`: Resultado en verificación con el SRI.\n- `AUTH_PENDING`: Pendiente de autorización.\n- `AUTHORIZED`: Autorizado por el SRI.\n- `NOT_AUTHORIZED`: No autorizado por el SRI.",
+        "enum": [
+          "ACCEPTED",
+          "ABANDONED",
+          "ORDER_HOLD",
+          "GAP_DECISION_REQUIRED",
+          "NUMBER_CLAIMED",
+          "CONFLICT",
+          "SIGNED",
+          "SUBMITTING",
+          "SRI_RECEIVED",
+          "RETURNED",
+          "RECONCILING",
+          "AUTH_PENDING",
+          "AUTHORIZED",
+          "NOT_AUTHORIZED"
+        ],
+        "type": "string"
+      },
+      "GatewayError": {
+        "description": "Error de la puerta de entrada, antes o después de la aplicación.",
+        "properties": {
+          "message": {
+            "description": "Mensaje de la puerta de entrada.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "InvoiceLine": {
+        "description": "La base es `cantidad` × `precioUnitario` − `descuento` y no puede ser negativa. La base y cada impuesto se redondean a dos decimales; la mitad sube.",
+        "properties": {
+          "cantidad": {
+            "description": "Cantidad mayor que cero, con hasta seis decimales y 18 cifras.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$",
+            "type": "string"
+          },
+          "codigoAuxiliar": {
+            "description": "Código alterno.",
+            "maxLength": 25,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\ufeff]+$",
+            "type": "string"
+          },
+          "codigoPrincipal": {
+            "description": "Código del producto o servicio.",
+            "maxLength": 25,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\ufeff]+$",
+            "type": "string"
+          },
+          "descripcion": {
+            "description": "Descripción del producto o servicio.",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\ufeff]+$",
+            "type": "string"
+          },
+          "descuento": {
+            "description": "Descuento de la línea, con hasta dos decimales.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,2})?$",
+            "type": "string"
+          },
+          "impuestos": {
+            "description": "Impuestos de la línea, sin repetir código y tarifa.",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceTax"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "precioUnitario": {
+            "description": "Precio unitario sin impuestos, con hasta seis decimales y 18 cifras.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigoPrincipal",
+          "descripcion",
+          "cantidad",
+          "precioUnitario",
+          "descuento",
+          "impuestos"
+        ],
+        "type": "object"
+      },
+      "InvoicePayment": {
+        "properties": {
+          "formaPago": {
+            "description": "Código de forma de pago del SRI, de `01` a `21`.",
+            "pattern": "^(0[1-9]|1[0-9]|2[01])$",
+            "type": "string"
+          },
+          "total": {
+            "description": "Valor pagado con esta forma de pago.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,2})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formaPago",
+          "total"
+        ],
+        "type": "object"
+      },
+      "InvoiceRequest": {
+        "description": "Los importes son cadenas decimales con hasta 14 cifras. Los números JSON con decimales se rechazan, igual que los textos con espacios al inicio o al final. Los textos van en una sola línea, sin saltos, tabulaciones ni espacios de no separación.\n\nUn campo que no aparece aquí no se rechaza si su nombre usa solo caracteres ASCII, pero forma parte del contenido: cambiarlo con la misma clave devuelve `409`.",
+        "properties": {
+          "deliveryEmail": {
+            "description": "Correo del comprador para enviarle el comprobante autorizado. Si lo omites, la API no envía correo.",
+            "maxLength": 254,
+            "pattern": "^[^\\s@]+@[^\\s@]+$",
+            "type": "string"
+          },
+          "detalles": {
+            "description": "Líneas de la factura.",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "documentType": {
+            "const": "01",
+            "description": "Tipo de comprobante. Siempre `01` para factura.",
+            "type": "string"
+          },
+          "estab": {
+            "description": "Código de establecimiento.",
+            "pattern": "^[0-9]{3}$",
+            "type": "string"
+          },
+          "externalId": {
+            "description": "Identificador de la venta en tu sistema. Es la clave de negocio: no puede repetirse en otra factura del mismo emisor.",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "fechaEmision": {
+            "description": "Fecha de emisión con formato `dd/mm/aaaa`. En una serie con numeración automática no puede ser futura, según la hora de Ecuador continental.",
+            "pattern": "^[0-9]{2}/[0-9]{2}/20[0-9]{2}$",
+            "type": "string"
+          },
+          "identificacionComprador": {
+            "description": "Número de identificación del comprador.",
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\ufeff]+$",
+            "type": "string"
+          },
+          "pagos": {
+            "description": "Formas de pago. Su suma debe coincidir con `total`.",
+            "items": {
+              "$ref": "#/components/schemas/InvoicePayment"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "placa": {
+            "description": "Placa del vehículo, cuando corresponde.",
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\ufeff]+$",
+            "type": "string"
+          },
+          "ptoEmi": {
+            "description": "Código de punto de emisión.",
+            "pattern": "^[0-9]{3}$",
+            "type": "string"
+          },
+          "razonSocialComprador": {
+            "description": "Nombre o razón social del comprador.",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\ufeff]+$",
+            "type": "string"
+          },
+          "secuencial": {
+            "description": "Número secuencial de nueve dígitos. Envíalo en una serie con numeración externa y omítelo en una serie con numeración automática.",
+            "pattern": "^(?!0{9}$)[0-9]{9}$",
+            "type": "string"
+          },
+          "tipoIdentificacionComprador": {
+            "description": "Tipo de identificación del SRI: `04` RUC, `05` cédula, `06` pasaporte, `07` consumidor final, `08` identificación del exterior.",
+            "enum": [
+              "04",
+              "05",
+              "06",
+              "07",
+              "08"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "description": "Total de la factura: suma de las bases y de los impuestos de las líneas, a dos decimales. Debe coincidir con la suma de los pagos.",
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,2})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentType",
+          "externalId",
+          "estab",
+          "ptoEmi",
+          "fechaEmision",
+          "tipoIdentificacionComprador",
+          "razonSocialComprador",
+          "identificacionComprador",
+          "detalles",
+          "pagos",
+          "total"
+        ],
+        "type": "object"
+      },
+      "InvoiceTax": {
+        "properties": {
+          "codigo": {
+            "description": "Código de impuesto del SRI: `2` IVA, `3` ICE, `5` IRBPNR.",
+            "enum": [
+              "2",
+              "3",
+              "5"
+            ],
+            "type": "string"
+          },
+          "codigoPorcentaje": {
+            "description": "Código de tarifa del SRI.",
+            "pattern": "^[0-9]{1,4}$",
+            "type": "string"
+          },
+          "tarifa": {
+            "description": "Porcentaje de la tarifa, con hasta dos decimales y cuatro cifras significativas.",
+            "pattern": "^[0-9]{1,4}(\\.[0-9]{1,2})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "codigoPorcentaje",
+          "tarifa"
+        ],
+        "type": "object"
+      },
+      "Snapshot": {
+        "properties": {
+          "documents": {
+            "description": "Estado actual de los comprobantes.",
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            },
+            "type": "array"
+          },
+          "feedCursor": {
+            "description": "Cursor para continuar con los cambios al terminar la copia.",
+            "type": "string"
+          },
+          "nextPage": {
+            "description": "Cursor de la siguiente página o `null` si terminó.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "documents",
+          "feedCursor",
+          "nextPage"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "oauth": {
+        "description": "Credenciales de cliente OAuth 2.0.",
+        "flows": {
+          "clientCredentials": {
+            "scopes": {
+              "invoicing/documents.read": "Consultar documentos",
+              "invoicing/documents.write": "Emitir documentos",
+              "invoicing/feed.read": "Sincronizar cambios"
+            },
+            "tokenUrl": "https://auth.example.com/oauth2/token"
+          }
+        },
+        "type": "oauth2"
+      }
+    }
+  },
+  "info": {
+    "description": "API de facturación electrónica para Ecuador.\n\nLos importes viajan como cadenas decimales. Ante un error `5xx` o una respuesta perdida, repite la solicitud con la misma clave de idempotencia y el mismo contenido.",
+    "title": "Codelabs Invoicing API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.1",
+  "paths": {
+    "/v1/documents/{documentId}": {
+      "get": {
+        "description": "Devuelve el estado fiscal actual del documento.",
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "description": "Identificador del comprobante.",
+            "in": "path",
+            "name": "documentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "authorized": {
+                    "summary": "Autorizado",
+                    "value": {
+                      "fiscalStatus": "AUTHORIZED",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "authorizedExternal": {
+                    "summary": "Autorizado, numeración externa",
+                    "value": {
+                      "fiscalStatus": "AUTHORIZED",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+                    }
+                  },
+                  "notAuthorized": {
+                    "summary": "No autorizado por el SRI",
+                    "value": {
+                      "fiscalStatus": "NOT_AUTHORIZED",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "pending": {
+                    "summary": "Pendiente de autorización",
+                    "value": {
+                      "fiscalStatus": "AUTH_PENDING",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "reconciling": {
+                    "summary": "En verificación con el SRI",
+                    "value": {
+                      "fiscalStatus": "RECONCILING",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "secuencial": "000001042"
+                    }
+                  },
+                  "returned": {
+                    "summary": "Devuelto por el SRI",
+                    "value": {
+                      "fiscalStatus": "RETURNED",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "secuencial": "000001042"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "description": "Estado del documento"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Formato o datos inválidos",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Solicitud inválida",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "message": "Unauthorized"
+                    }
+                  },
+                  "revokedToken": {
+                    "summary": "Token rechazado por la aplicación",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Token rechazado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "Token sin el permiso de la operación",
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  },
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Acceso denegado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "notConfirmed": {
+                    "summary": "Admisión sin confirmar",
+                    "value": {
+                      "code": "ADMISSION_NOT_CONFIRMED"
+                    }
+                  },
+                  "notFound": {
+                    "summary": "Documento no encontrado",
+                    "value": {
+                      "code": "NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No disponible. `NOT_FOUND` es definitivo; los demás códigos pueden resolverse más tarde.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "tooManyRequests": {
+                    "summary": "Límite de solicitudes",
+                    "value": {
+                      "message": "Too Many Requests"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Demasiadas solicitudes",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "internalError": {
+                    "summary": "Error inesperado",
+                    "value": {
+                      "message": "Internal Server Error"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Error inesperado. Reintenta con la misma clave.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "admissionUnavailable": {
+                    "summary": "Admisión no disponible",
+                    "value": {
+                      "code": "ADMISSION_UNAVAILABLE"
+                    }
+                  },
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Servicio no disponible",
+            "x-codelabs-retry": "safe-same-key"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.read"
+            ]
+          }
+        ],
+        "summary": "Consultar un documento",
+        "tags": [
+          "facturas"
+        ],
+        "x-codelabs-availability": "released",
+        "x-codelabs-scenarios": [
+          {
+            "example": "authorized",
+            "id": "authorized",
+            "next": {
+              "operation": "createDownloadUrl",
+              "scenario": "issued"
+            },
+            "status": 200,
+            "title": "Autorizado, numeración automática"
+          },
+          {
+            "example": "authorizedExternal",
+            "id": "authorized-external",
+            "next": {
+              "operation": "createDownloadUrl",
+              "scenario": "issued"
+            },
+            "status": 200,
+            "title": "Autorizado, numeración externa"
+          },
+          {
+            "example": "pending",
+            "id": "pending",
+            "status": 200,
+            "title": "Pendiente de autorización"
+          },
+          {
+            "example": "reconciling",
+            "id": "sri-code-70",
+            "status": 200,
+            "title": "Código 70 del SRI, en procesamiento"
+          },
+          {
+            "example": "returned",
+            "id": "returned",
+            "status": 200,
+            "title": "Rechazo del SRI: devuelto"
+          },
+          {
+            "example": "notAuthorized",
+            "id": "not-authorized",
+            "status": 200,
+            "title": "Rechazo del SRI: no autorizado"
+          },
+          {
+            "example": "notFound",
+            "id": "not-found",
+            "status": 404,
+            "title": "No encontrado"
+          },
+          {
+            "example": "invalidToken",
+            "id": "invalid-token",
+            "status": 401,
+            "title": "Token inválido"
+          },
+          {
+            "example": "insufficientScope",
+            "id": "insufficient-scope",
+            "status": 403,
+            "title": "Permisos insuficientes"
+          },
+          {
+            "example": "authorizationUnavailable",
+            "id": "unavailable",
+            "status": 503,
+            "title": "Servicio temporalmente no disponible"
+          }
+        ]
+      }
+    },
+    "/v1/documents/{documentId}/download-urls": {
+      "post": {
+        "description": "Genera un enlace temporal para descargar un archivo del documento. Los XML se descargan comprimidos con gzip. El XML autorizado solo existe después de la autorización del SRI.",
+        "operationId": "createDownloadUrl",
+        "parameters": [
+          {
+            "description": "Identificador del comprobante.",
+            "in": "path",
+            "name": "documentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "authorized": {
+                  "summary": "XML autorizado",
+                  "value": {
+                    "variant": "authorized"
+                  }
+                },
+                "ride": {
+                  "summary": "RIDE",
+                  "value": {
+                    "variant": "ride"
+                  }
+                },
+                "signed": {
+                  "summary": "XML firmado",
+                  "value": {
+                    "variant": "signed"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DownloadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "issued": {
+                    "summary": "Enlace temporal",
+                    "value": {
+                      "url": "https://downloads.example.com/documento.xml.gz"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadUrl"
+                }
+              }
+            },
+            "description": "Enlace generado"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Formato o datos inválidos",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Solicitud inválida",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "message": "Unauthorized"
+                    }
+                  },
+                  "revokedToken": {
+                    "summary": "Token rechazado por la aplicación",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Token rechazado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "Token sin el permiso de la operación",
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  },
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Acceso denegado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "artifactNotAvailable": {
+                    "summary": "Archivo aún no disponible",
+                    "value": {
+                      "code": "ARTIFACT_NOT_AVAILABLE"
+                    }
+                  },
+                  "notConfirmed": {
+                    "summary": "Admisión sin confirmar",
+                    "value": {
+                      "code": "ADMISSION_NOT_CONFIRMED"
+                    }
+                  },
+                  "notFound": {
+                    "summary": "Documento no encontrado",
+                    "value": {
+                      "code": "NOT_FOUND"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No disponible. `NOT_FOUND` es definitivo; los demás códigos pueden resolverse más tarde.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "tooManyRequests": {
+                    "summary": "Límite de solicitudes",
+                    "value": {
+                      "message": "Too Many Requests"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Demasiadas solicitudes",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "internalError": {
+                    "summary": "Error inesperado",
+                    "value": {
+                      "message": "Internal Server Error"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Error inesperado. Reintenta con la misma clave.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Servicio no disponible",
+            "x-codelabs-retry": "safe-same-key"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.read"
+            ]
+          }
+        ],
+        "summary": "Obtener un enlace de descarga",
+        "tags": [
+          "facturas"
+        ],
+        "x-codelabs-availability": "released",
+        "x-codelabs-scenarios": [
+          {
+            "example": "issued",
+            "id": "issued",
+            "status": 200,
+            "title": "Enlace generado"
+          },
+          {
+            "example": "artifactNotAvailable",
+            "id": "artifact-not-available",
+            "status": 404,
+            "title": "Archivo aún no disponible"
+          },
+          {
+            "example": "invalidRequest",
+            "id": "format-error",
+            "status": 400,
+            "title": "Error de formato"
+          },
+          {
+            "example": "invalidToken",
+            "id": "invalid-token",
+            "status": 401,
+            "title": "Token inválido"
+          },
+          {
+            "example": "insufficientScope",
+            "id": "insufficient-scope",
+            "status": 403,
+            "title": "Permisos insuficientes"
+          },
+          {
+            "example": "authorizationUnavailable",
+            "id": "unavailable",
+            "status": 503,
+            "title": "Servicio temporalmente no disponible"
+          }
+        ]
+      }
+    },
+    "/v1/issuers/{issuerId}/changes": {
+      "get": {
+        "description": "Devuelve los cambios de estado de los documentos del emisor, en orden. Los cambios se conservan 30 días. Si el cursor queda fuera de ese plazo, la API responde `410`: obtén una copia completa y continúa desde su `feedCursor`.",
+        "operationId": "listChanges",
+        "parameters": [
+          {
+            "description": "Identificador del emisor en la API.",
+            "in": "path",
+            "name": "issuerId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cursor de la consulta anterior. Omítelo solo si guardas los cambios desde el inicio.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Elementos por página.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "empty": {
+                    "summary": "Sin cambios",
+                    "value": {
+                      "cursor": "cursor-de-ejemplo",
+                      "events": [],
+                      "hasMore": false
+                    }
+                  },
+                  "page": {
+                    "summary": "Con cambios",
+                    "value": {
+                      "cursor": "cursor-de-ejemplo",
+                      "events": [
+                        {
+                          "documentId": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                          "eventId": "01KD1C6S8Y9Z0ABCDEFGHJKMN1",
+                          "fiscalStatus": "ACCEPTED",
+                          "revision": 1,
+                          "seq": "1"
+                        },
+                        {
+                          "documentId": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                          "eventId": "01KD1C6S8Y9Z0ABCDEFGHJKMN2",
+                          "fiscalStatus": "AUTHORIZED",
+                          "revision": 1,
+                          "seq": "2"
+                        }
+                      ],
+                      "hasMore": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePage"
+                }
+              }
+            },
+            "description": "Página de cambios"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidCursor": {
+                    "summary": "Cursor inválido",
+                    "value": {
+                      "code": "INVALID_FEED_CURSOR"
+                    }
+                  },
+                  "invalidIdentifier": {
+                    "summary": "Identificador de emisor inválido",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  },
+                  "invalidRequest": {
+                    "summary": "Parámetros inválidos",
+                    "value": {
+                      "code": "INVALID_FEED_REQUEST"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Solicitud inválida",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "message": "Unauthorized"
+                    }
+                  },
+                  "revokedToken": {
+                    "summary": "Token rechazado por la aplicación",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Token rechazado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "Token sin el permiso de la operación",
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  },
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "issuerNotPermitted": {
+                    "summary": "Emisor no permitido",
+                    "value": {
+                      "code": "ISSUER_NOT_PERMITTED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Acceso denegado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "resyncRequired": {
+                    "summary": "Cursor vencido",
+                    "value": {
+                      "code": "FEED_RESYNC_REQUIRED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Se requiere una copia nueva",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "tooManyRequests": {
+                    "summary": "Límite de solicitudes",
+                    "value": {
+                      "message": "Too Many Requests"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Demasiadas solicitudes",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "internalError": {
+                    "summary": "Error inesperado",
+                    "value": {
+                      "message": "Internal Server Error"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Error inesperado. Reintenta con la misma clave.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  },
+                  "feedUnavailable": {
+                    "summary": "Cambios no disponibles",
+                    "value": {
+                      "code": "FEED_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Servicio no disponible",
+            "x-codelabs-retry": "safe-same-key"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "invoicing/feed.read"
+            ]
+          }
+        ],
+        "summary": "Consultar cambios",
+        "tags": [
+          "sincronizacion"
+        ],
+        "x-codelabs-availability": "released",
+        "x-codelabs-scenarios": [
+          {
+            "example": "page",
+            "id": "page",
+            "status": 200,
+            "title": "Con cambios"
+          },
+          {
+            "example": "empty",
+            "id": "empty",
+            "status": 200,
+            "title": "Sin cambios"
+          },
+          {
+            "example": "invalidCursor",
+            "id": "invalid-cursor",
+            "status": 400,
+            "title": "Cursor inválido"
+          },
+          {
+            "example": "resyncRequired",
+            "id": "resync-required",
+            "status": 410,
+            "title": "Cursor vencido"
+          },
+          {
+            "example": "invalidToken",
+            "id": "invalid-token",
+            "status": 401,
+            "title": "Token inválido"
+          },
+          {
+            "example": "insufficientScope",
+            "id": "insufficient-scope",
+            "status": 403,
+            "title": "Permisos insuficientes"
+          },
+          {
+            "example": "authorizationUnavailable",
+            "id": "unavailable",
+            "status": 503,
+            "title": "Servicio temporalmente no disponible"
+          }
+        ]
+      }
+    },
+    "/v1/issuers/{issuerId}/invoices": {
+      "post": {
+        "description": "Admite una factura para su emisión. Un `202` confirma que quedó registrada de forma durable, no que el SRI la autorizó. Consulta el documento para conocer su estado.\n\nUna fecha de emisión anterior a la última de la serie se admite con `202`, pero el documento termina en `CONFLICT` con `DATE_ORDER_VIOLATION`.\n\nUn `409` con cabecera `Retry-After` indica que la admisión sigue en curso: espera y repite la misma solicitud. Los demás `409` no se resuelven reintentando.",
+        "operationId": "createInvoice",
+        "parameters": [
+          {
+            "description": "Identificador del emisor en la API.",
+            "in": "path",
+            "name": "issuerId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Clave única de la operación, de 1 a 255 caracteres ASCII imprimibles. Repite la misma clave y el mismo contenido para reintentar sin duplicar.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[ -~]{1,255}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "automaticNumbering": {
+                  "summary": "Numeración automática",
+                  "value": {
+                    "detalles": [
+                      {
+                        "cantidad": "1",
+                        "codigoPrincipal": "SERV-01",
+                        "descripcion": "Servicio de ejemplo",
+                        "descuento": "0",
+                        "impuestos": [
+                          {
+                            "codigo": "2",
+                            "codigoPorcentaje": "0",
+                            "tarifa": "0"
+                          }
+                        ],
+                        "precioUnitario": "12.50"
+                      }
+                    ],
+                    "documentType": "01",
+                    "estab": "001",
+                    "externalId": "venta-1042",
+                    "fechaEmision": "10/12/2026",
+                    "identificacionComprador": "9999999999999",
+                    "pagos": [
+                      {
+                        "formaPago": "01",
+                        "total": "12.50"
+                      }
+                    ],
+                    "ptoEmi": "001",
+                    "razonSocialComprador": "CONSUMIDOR FINAL",
+                    "tipoIdentificacionComprador": "07",
+                    "total": "12.50"
+                  }
+                },
+                "externalNumbering": {
+                  "summary": "Numeración externa",
+                  "value": {
+                    "detalles": [
+                      {
+                        "cantidad": "1",
+                        "codigoPrincipal": "SERV-01",
+                        "descripcion": "Servicio de ejemplo",
+                        "descuento": "0",
+                        "impuestos": [
+                          {
+                            "codigo": "2",
+                            "codigoPorcentaje": "0",
+                            "tarifa": "0"
+                          }
+                        ],
+                        "precioUnitario": "12.50"
+                      }
+                    ],
+                    "documentType": "01",
+                    "estab": "001",
+                    "externalId": "venta-1042",
+                    "fechaEmision": "10/12/2026",
+                    "identificacionComprador": "9999999999999",
+                    "pagos": [
+                      {
+                        "formaPago": "01",
+                        "total": "12.50"
+                      }
+                    ],
+                    "ptoEmi": "001",
+                    "razonSocialComprador": "CONSUMIDOR FINAL",
+                    "secuencial": "000001042",
+                    "tipoIdentificacionComprador": "07",
+                    "total": "12.50"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "accepted": {
+                    "summary": "Aceptada",
+                    "value": {
+                      "fiscalStatus": "ACCEPTED",
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "description": "Factura admitida",
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "Vale `true` cuando la respuesta corresponde a una admisión anterior.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "description": "Ruta para consultar el documento.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidRequest": {
+                    "summary": "Formato o datos inválidos",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Solicitud inválida",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "message": "Unauthorized"
+                    }
+                  },
+                  "revokedToken": {
+                    "summary": "Token rechazado por la aplicación",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Token rechazado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "Token sin el permiso de la operación",
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  },
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "issuerNotPermitted": {
+                    "summary": "Emisor no permitido",
+                    "value": {
+                      "code": "ISSUER_NOT_PERMITTED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Acceso denegado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "admissionAbandoned": {
+                    "summary": "Admisión abandonada",
+                    "value": {
+                      "code": "ADMISSION_ABANDONED"
+                    }
+                  },
+                  "admissionInProgress": {
+                    "summary": "Admisión en curso",
+                    "value": {
+                      "code": "ADMISSION_IN_PROGRESS"
+                    }
+                  },
+                  "businessKeyConflict": {
+                    "summary": "Identificador externo usado con otro contenido",
+                    "value": {
+                      "code": "BUSINESS_KEY_CONFLICT"
+                    }
+                  },
+                  "idempotencyKeyReused": {
+                    "summary": "Clave reutilizada con otro contenido",
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REUSED"
+                    }
+                  },
+                  "seriesExhausted": {
+                    "summary": "Serie agotada",
+                    "value": {
+                      "code": "SERIES_EXHAUSTED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflicto con una admisión anterior",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos de espera antes de reintentar. Solo aparece con `ADMISSION_IN_PROGRESS`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-codelabs-retry": "after-header"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "documentTooLarge": {
+                    "summary": "Supera el tamaño permitido",
+                    "value": {
+                      "code": "DOCUMENT_TOO_LARGE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Documento demasiado grande",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidInvoice": {
+                    "summary": "Datos del emisor incompletos",
+                    "value": {
+                      "code": "INVALID_INVOICE"
+                    }
+                  },
+                  "rimpeProfileNotEnabled": {
+                    "summary": "Régimen del emisor no habilitado",
+                    "value": {
+                      "code": "RIMPE_PROFILE_NOT_ENABLED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Factura no procesable",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "tooManyRequests": {
+                    "summary": "Límite de solicitudes",
+                    "value": {
+                      "message": "Too Many Requests"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Demasiadas solicitudes",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "internalError": {
+                    "summary": "Error inesperado",
+                    "value": {
+                      "message": "Internal Server Error"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Error inesperado. Reintenta con la misma clave.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "admissionUnavailable": {
+                    "summary": "Admisión no disponible",
+                    "value": {
+                      "code": "ADMISSION_UNAVAILABLE"
+                    }
+                  },
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Servicio no disponible",
+            "x-codelabs-retry": "safe-same-key"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "invoicing/documents.write"
+            ]
+          }
+        ],
+        "summary": "Emitir una factura",
+        "tags": [
+          "facturas"
+        ],
+        "x-codelabs-availability": "released",
+        "x-codelabs-idempotency": "required",
+        "x-codelabs-scenarios": [
+          {
+            "example": "accepted",
+            "headers": {
+              "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+            },
+            "id": "accepted-external",
+            "next": {
+              "operation": "getDocument",
+              "scenario": "authorized-external"
+            },
+            "request": "externalNumbering",
+            "status": 202,
+            "title": "Aceptada, numeración externa"
+          },
+          {
+            "example": "accepted",
+            "headers": {
+              "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+            },
+            "id": "accepted-automatic",
+            "next": {
+              "operation": "getDocument",
+              "scenario": "authorized"
+            },
+            "request": "automaticNumbering",
+            "status": 202,
+            "title": "Aceptada, numeración automática"
+          },
+          {
+            "example": "accepted",
+            "headers": {
+              "Idempotent-Replay": "true",
+              "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM"
+            },
+            "id": "duplicate",
+            "status": 202,
+            "title": "Solicitud repetida"
+          },
+          {
+            "example": "idempotencyKeyReused",
+            "id": "idempotency-key-reused",
+            "status": 409,
+            "title": "Clave reutilizada con otro contenido"
+          },
+          {
+            "example": "admissionInProgress",
+            "headers": {
+              "Retry-After": "1"
+            },
+            "id": "admission-in-progress",
+            "status": 409,
+            "title": "Admisión en curso"
+          },
+          {
+            "example": "invalidRequest",
+            "id": "format-error",
+            "status": 400,
+            "title": "Error de formato"
+          },
+          {
+            "example": "invalidInvoice",
+            "id": "validation-error",
+            "status": 422,
+            "title": "Error de validación"
+          },
+          {
+            "example": "invalidToken",
+            "id": "invalid-token",
+            "status": 401,
+            "title": "Token inválido"
+          },
+          {
+            "example": "insufficientScope",
+            "id": "insufficient-scope",
+            "status": 403,
+            "title": "Permisos insuficientes"
+          },
+          {
+            "example": "authorizationUnavailable",
+            "id": "unavailable",
+            "status": 503,
+            "title": "Servicio temporalmente no disponible"
+          }
+        ]
+      }
+    },
+    "/v1/issuers/{issuerId}/snapshot": {
+      "get": {
+        "description": "Devuelve el estado actual de los documentos para iniciar o reparar la sincronización.",
+        "operationId": "getSnapshot",
+        "parameters": [
+          {
+            "description": "Identificador del emisor en la API.",
+            "in": "path",
+            "name": "issuerId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Valor de `nextPage` de la página anterior.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Elementos por página.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "lastPage": {
+                    "summary": "Última página",
+                    "value": {
+                      "documents": [
+                        {
+                          "documentId": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                          "eventId": "01KD1C6S8Y9Z0ABCDEFGHJKMN2",
+                          "fiscalStatus": "AUTHORIZED",
+                          "revision": 1,
+                          "seq": "2"
+                        }
+                      ],
+                      "feedCursor": "cursor-de-ejemplo",
+                      "nextPage": null
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            },
+            "description": "Página de la copia"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidCursor": {
+                    "summary": "Cursor inválido",
+                    "value": {
+                      "code": "INVALID_FEED_CURSOR"
+                    }
+                  },
+                  "invalidIdentifier": {
+                    "summary": "Identificador de emisor inválido",
+                    "value": {
+                      "code": "INVALID_REQUEST"
+                    }
+                  },
+                  "invalidRequest": {
+                    "summary": "Parámetros inválidos",
+                    "value": {
+                      "code": "INVALID_FEED_REQUEST"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Solicitud inválida",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Token inválido",
+                    "value": {
+                      "message": "Unauthorized"
+                    }
+                  },
+                  "revokedToken": {
+                    "summary": "Token rechazado por la aplicación",
+                    "value": {
+                      "code": "INVALID_TOKEN"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Token rechazado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "clientDisabled": {
+                    "summary": "Cliente deshabilitado",
+                    "value": {
+                      "code": "CLIENT_DISABLED"
+                    }
+                  },
+                  "forbidden": {
+                    "summary": "Token sin el permiso de la operación",
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  },
+                  "insufficientScope": {
+                    "summary": "Permiso insuficiente",
+                    "value": {
+                      "code": "INSUFFICIENT_SCOPE"
+                    }
+                  },
+                  "issuerNotPermitted": {
+                    "summary": "Emisor no permitido",
+                    "value": {
+                      "code": "ISSUER_NOT_PERMITTED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRejection"
+                }
+              }
+            },
+            "description": "Acceso denegado",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "resyncRequired": {
+                    "summary": "Cursor vencido",
+                    "value": {
+                      "code": "FEED_RESYNC_REQUIRED"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Se requiere una copia nueva",
+            "x-codelabs-retry": "do-not-retry"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "tooManyRequests": {
+                    "summary": "Límite de solicitudes",
+                    "value": {
+                      "message": "Too Many Requests"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Demasiadas solicitudes",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "internalError": {
+                    "summary": "Error inesperado",
+                    "value": {
+                      "message": "Internal Server Error"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "description": "Error inesperado. Reintenta con la misma clave.",
+            "x-codelabs-retry": "safe-same-key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "authorizationUnavailable": {
+                    "summary": "Autorización no disponible",
+                    "value": {
+                      "code": "AUTHORIZATION_UNAVAILABLE"
+                    }
+                  },
+                  "feedUnavailable": {
+                    "summary": "Cambios no disponibles",
+                    "value": {
+                      "code": "FEED_UNAVAILABLE"
+                    }
+                  },
+                  "snapshotNotReady": {
+                    "summary": "Copia en preparación",
+                    "value": {
+                      "code": "FEED_SNAPSHOT_NOT_READY"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Servicio no disponible",
+            "x-codelabs-retry": "safe-same-key"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "invoicing/feed.read"
+            ]
+          }
+        ],
+        "summary": "Obtener una copia completa",
+        "tags": [
+          "sincronizacion"
+        ],
+        "x-codelabs-availability": "released",
+        "x-codelabs-scenarios": [
+          {
+            "example": "lastPage",
+            "id": "last-page",
+            "next": {
+              "operation": "listChanges",
+              "scenario": "page"
+            },
+            "status": 200,
+            "title": "Última página"
+          },
+          {
+            "example": "snapshotNotReady",
+            "id": "snapshot-not-ready",
+            "status": 503,
+            "title": "Copia en preparación"
+          },
+          {
+            "example": "resyncRequired",
+            "id": "resync-required",
+            "status": 410,
+            "title": "Cursor vencido"
+          },
+          {
+            "example": "invalidToken",
+            "id": "invalid-token",
+            "status": 401,
+            "title": "Token inválido"
+          },
+          {
+            "example": "insufficientScope",
+            "id": "insufficient-scope",
+            "status": 403,
+            "title": "Permisos insuficientes"
+          }
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Dominio de la API",
+      "url": "https://{host}",
+      "variables": {
+        "host": {
+          "default": "api.example.com"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "facturas",
+      "x-displayName": "Facturas"
+    },
+    {
+      "name": "sincronizacion",
+      "x-displayName": "Sincronización"
+    }
+  ]
+}

@@ -2,12 +2,10 @@
 title: Archivos y correo
 description: Descarga el XML y el RIDE, y conoce cómo llega la factura al comprador.
 contractRefs:
-  - operation: getDeliveryCapacity
   - operation: createDownloadUrl
   - schema: DownloadRequest
   - schema: DownloadUrl
   - schema: InvoiceRequest#/properties/deliveryEmail
-  - schema: DeliveryCapacity
 ---
 
 ## Descarga un archivo
@@ -38,17 +36,3 @@ gunzip factura.xml.gz
 Incluye `deliveryEmail` al emitir y la API enviará la factura al comprador. Puede hacerlo antes de que el SRI la autorice.
 
 Un problema con el correo no afecta el estado fiscal. Si la entrega queda en espera, la [sincronización](/invoicing/sincronizacion) publica `DELIVERY_DEFERRED`. Entrega entonces el RIDE por otro medio si el comprador lo necesita.
-
-## Capacidad de envío
-
-La [capacidad de entrega](/invoicing/referencia/emisores/get-delivery-capacity) indica si se pueden enviar correos:
-
-| `capacity` | Significado |
-|---|---|
-| `SUFFICIENT` | Hay capacidad |
-| `LOW` | Queda poca capacidad |
-| `EXHAUSTED` | No hay capacidad para otro envío |
-| `SUSPENDED` | La entrega del emisor está suspendida |
-| `UNKNOWN` | No hay un dato reciente |
-
-Puedes seguir emitiendo facturas con cualquiera de estos valores.

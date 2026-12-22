@@ -14,8 +14,8 @@ const SEVERITIES = join(process.cwd(), "contract/incompatible-changes.txt");
 
 const { values } = parseArgs({
   options: {
-    candidate: { type: "string", default: "contract/provisional" },
-    channel: { type: "string", default: "provisional" },
+    candidate: { type: "string", default: "contract/production" },
+    channel: { type: "string", default: "production" },
     published: { type: "string" },
     restored: { type: "string" },
     decision: { type: "string" },

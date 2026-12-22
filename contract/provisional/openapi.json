@@ -1697,7 +1697,7 @@
           "descuento": {
             "type": "string",
             "description": "Descuento de la línea, con hasta dos decimales.",
-            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,2})?$"
           },
           "impuestos": {
             "type": "array",
@@ -1724,7 +1724,7 @@
           "total": {
             "type": "string",
             "description": "Valor pagado con esta forma de pago.",
-            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,2})?$"
           }
         }
       },
@@ -1817,7 +1817,7 @@
           "total": {
             "type": "string",
             "description": "Total de la factura. Debe coincidir con las líneas más impuestos y con la suma de los pagos.",
-            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$"
+            "pattern": "^[0-9]{1,14}(\\.[0-9]{1,2})?$"
           },
           "placa": {
             "type": "string",

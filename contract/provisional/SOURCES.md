@@ -8,6 +8,7 @@ Transcripción de `CodelabsElectronicInvoicing@f14f2ec`. No es un contrato publi
 | Errores de acceso y descargas | `src/invoicing/handlers/m2m_handler.py`, `src/invoicing/application/security/download_urls.py` |
 | Admisión, cabeceras y errores | `src/invoicing/handlers/invoice_handler.py`, `src/invoicing/application/admission/admission_error.py` |
 | Campos de la respuesta | `src/invoicing/application/admission/admission_resolution.py`, `src/invoicing/application/admission/admission_outcome.py` |
+| Decimales y textos | `src/invoicing/domain/invoice/invoice_payload.py`, `src/invoicing/domain/hashing/scaled_decimal.py`, `src/invoicing/domain/hashing/canonical_json.py` |
 | Numeración | `src/invoicing/application/admission/admission_service.py`, `src/invoicing/application/series/series_error_code.py` |
 | Campos y límites de la factura | `src/invoicing/domain/invoice/`, `src/invoicing/application/admission/invoice_request.py` |
 | Estados | `src/invoicing/domain/states/fiscal_status.py` |

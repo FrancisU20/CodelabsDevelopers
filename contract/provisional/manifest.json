@@ -11,7 +11,7 @@
   "contract": {
     "file": "openapi.json",
     "openapi": "3.1.1",
-    "sha256": "4acd0386af4fc7374daf23a25c0528b2043dd1dde7224ef18df5b1952edc574f",
+    "sha256": "afa6f3fe238a173ae57990d191b5a0b26563a7f8059a5355ee967c2dbbf0a378",
     "bytes": 62845
   }
 }

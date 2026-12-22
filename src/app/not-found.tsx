@@ -1,6 +1,9 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { layoutOptions } from "@/features/shell/layout-options";
+
+export const metadata: Metadata = { title: "Página no encontrada" };
 
 const NotFoundPage = () => (
   <HomeLayout {...layoutOptions}>

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { PORTAL_PAGES } from "../support/portal-pages";
 
 const CREATE_INVOICE = "/invoicing/referencia/facturas/create-invoice";
-const PHONE = { width: 375, height: 812 };
+const PHONE = { width: 320, height: 812 };
 
 test("simulator_RunScenario_ShowsResponseUsingOnlyPortalRequests", async ({ page, baseURL }) => {
   const external: string[] = [];
@@ -151,6 +151,51 @@ test("navigation_EveryInternalLink_Resolves", async ({ request }) => {
   expect(statuses.filter(([, status]) => status !== 200)).toEqual([]);
 });
 
+test("navigation_EveryAnchor_PointsToAnExistingSection", async ({ request }) => {
+  const pages = new Map(
+    await Promise.all(
+      PORTAL_PAGES.map(async (path): Promise<[string, string]> => [path, await (await request.get(path)).text()]),
+    ),
+  );
+  const broken = [...pages].flatMap(([path, html]) =>
+    [...html.matchAll(/<a [^>]*href="([^"#]*)#([^"]+)"/g)]
+      .filter(([, target = "", section = ""]) => !pages.get(target || path)?.includes(`id="${decodeURIComponent(section)}"`))
+      .map(([, target, section]) => `${path} -> ${target}#${section}`),
+  );
+
+  expect(broken).toEqual([]);
+});
+
+test("metadata_EveryPage_DescribesItselfForSearchAndSharing", async ({ page }) => {
+  const read = (selector: string) => page.locator(selector).first().getAttribute("content", { timeout: 1000 });
+  const summaries = await PORTAL_PAGES.filter((path) => path !== "/404").reduce<Promise<string[][]>>(
+    async (previous, path) => {
+      const collected = await previous;
+      await page.goto(path);
+      return [
+        ...collected,
+        [
+          await page.title(),
+          (await read('meta[name="description"]')) ?? "",
+          (await read('meta[property="og:title"]')) ?? "",
+          (await read('meta[property="og:image"]')) ?? "",
+        ],
+      ];
+    },
+    Promise.resolve([]),
+  );
+
+  expect(summaries.flat().filter((value) => value === "")).toEqual([]);
+  expect(new Set(summaries.map(([title]) => title)).size).toBe(summaries.length);
+});
+
+test("indexing_ProvisionalContract_StaysOutOfSearchEngines", async ({ page, request }) => {
+  await page.goto("/invoicing");
+
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+  expect(await (await request.get("/robots.txt")).text()).not.toContain("Sitemap");
+});
+
 test("copyButton_Click_CopiesTheVisibleCode", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto(CREATE_INVOICE);
@@ -158,5 +203,5 @@ test("copyButton_Click_CopiesTheVisibleCode", async ({ page, context }) => {
   await page.getByRole("button", { name: "Copiar", exact: true }).first().click();
 
   await expect(page.getByText("Copiado")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("curl --fail-with-body");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("curl --request POST");
 });

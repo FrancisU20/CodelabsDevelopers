@@ -14,11 +14,13 @@
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
   --color-brand: var(--brand);
   --color-brand-text: var(--brand-text);
+  --color-brand-hover: var(--brand-hover);
   --color-code-surface: var(--code-surface);
 }
 
 :root {
   --brand-text: var(--brand);
+  --brand-hover: var(--brand-deep);
   --code-surface: var(--night-deep);
   --color-fd-background: #ffffff;
   --color-fd-foreground: var(--ink);
@@ -40,6 +42,7 @@
 
 .dark {
   --brand-text: var(--night-accent);
+  --brand-hover: var(--night-text);
   --code-surface: var(--night-abyss);
   --color-fd-background: var(--night-deep);
   --color-fd-foreground: var(--night-text);
@@ -92,4 +95,8 @@ h3 {
 code,
 pre {
   font-variant-ligatures: none;
+}
+
+#nd-page > .prose {
+  margin-bottom: 2rem;
 }

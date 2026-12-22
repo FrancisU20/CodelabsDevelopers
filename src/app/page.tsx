@@ -1,10 +1,17 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home";
 import Link from "next/link";
 import { contract } from "@/composition/contract";
+import { createPageMetadata } from "@/composition/create-page-metadata";
 import { CodePanel } from "@/features/request-console/code-panel";
 import { layoutOptions } from "@/features/shell/layout-options";
 import { createHttpRequest } from "@/request/create-http-request";
 import { createRequestDraft } from "@/request/create-request-draft";
+
+export const metadata = createPageMetadata({
+  title: "Documentación de la API de Codelabs",
+  description: "Guías, referencia y simulador para integrar la facturación electrónica de Ecuador en tu sistema.",
+  url: "/",
+});
 
 const HomePage = () => {
   const [sample] = contract.operations;

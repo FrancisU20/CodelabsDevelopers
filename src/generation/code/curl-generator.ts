@@ -15,7 +15,8 @@ export const curlGenerator: CodeGenerator = {
   syntax: "bash",
   generate: ({ method, url, headers, body }) =>
     [
-      `curl --fail-with-body --max-time 30 --request ${method.toUpperCase()} "${renderTemplate(url, syntax)}"`,
+      `curl --request ${method.toUpperCase()} "${renderTemplate(url, syntax)}"`,
+      "  --fail-with-body --max-time 30",
       ...headers.map(({ name, value }) => `  --header "${name}: ${renderTemplate(value, syntax)}"`),
       ...(body === null ? [] : [`  --data ${singleQuoted(body)}`]),
     ].join(" \\\n"),

@@ -1,9 +1,46 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { PORTAL_PAGES } from "../support/portal-pages";
 
 const THEMES = ["light", "dark"] as const;
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const findViolations = async (page: Page): Promise<string[]> => {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  return violations.flatMap(({ id, nodes }) => nodes.map(({ target }) => `${id}: ${target.join(" ")}`));
+};
+
+const OPEN_STATES: Readonly<Record<string, (page: Page) => Promise<void>>> = {
+  search: async (page) => {
+    await page.keyboard.press("ControlOrMeta+k");
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("combobox").fill("emitir una factura");
+    await expect(dialog.getByText("Emitir una factura").first()).toBeVisible();
+  },
+  phoneMenu: async (page) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: /navegación|barra lateral|menú/i }).first().click();
+  },
+  invalidRequest: async (page) => {
+    await page.getByText("Editar solicitud").click();
+    await page.getByLabel("Cuerpo JSON").fill("{}");
+    await page.getByRole("button", { name: "Simular solicitud" }).click();
+    await expect(page.getByText("HTTP 400", { exact: true })).toBeVisible();
+  },
+};
+
+Object.entries(OPEN_STATES).forEach(([state, open]) =>
+  THEMES.forEach((colorScheme) =>
+    test(`state_${state}_${colorScheme}_MeetsWcag`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/invoicing/referencia/facturas/create-invoice");
+      await page.waitForLoadState("networkidle");
+      await open(page);
+
+      expect(await findViolations(page)).toEqual([]);
+    }),
+  ),
+);
 
 PORTAL_PAGES.forEach((path) =>
   THEMES.forEach((colorScheme) =>
@@ -12,9 +49,7 @@ PORTAL_PAGES.forEach((path) =>
       await page.goto(path);
       await page.waitForLoadState("networkidle");
 
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-
-      expect(violations.flatMap(({ id, nodes }) => nodes.map(({ target }) => `${id}: ${target.join(" ")}`))).toEqual([]);
+      expect(await findViolations(page)).toEqual([]);
     }),
   ),
 );

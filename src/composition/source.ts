@@ -5,7 +5,7 @@ import { createOpenAPI } from "fumadocs-openapi/server";
 import { stripCodeMarks } from "@/features/shell/strip-code-marks";
 import { contract } from "./contract";
 
-const REFERENCE_DIRECTORY = "referencia";
+export const REFERENCE_DIRECTORY = "referencia";
 
 const guides = defineDocs({ dir: "content/invoicing" });
 

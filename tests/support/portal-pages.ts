@@ -1,17 +1,9 @@
-export const PORTAL_PAGES = [
-  "/",
-  "/invoicing",
-  "/invoicing/primera-factura",
-  "/invoicing/autenticacion",
-  "/invoicing/numeracion",
-  "/invoicing/reintentos",
-  "/invoicing/estados",
-  "/invoicing/sincronizacion",
-  "/invoicing/archivos-y-correo",
-  "/invoicing/errores",
-  "/invoicing/recursos",
-  "/invoicing/convenciones",
-  "/invoicing/referencia/facturas/create-invoice",
-  "/invoicing/referencia/sincronizacion/list-changes",
+import { readFileSync } from "node:fs";
+
+const SITEMAP = "out/sitemap.xml";
+const LOCATION = /<loc>([^<]+)<\/loc>/g;
+
+export const PORTAL_PAGES: readonly string[] = [
+  ...[...readFileSync(SITEMAP, "utf8").matchAll(LOCATION)].map(([, url = ""]) => new URL(url).pathname),
   "/404",
-] as const;
+];

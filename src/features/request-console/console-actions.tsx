@@ -5,7 +5,7 @@ type ConsoleActionsProps = { readonly onRun: () => void; readonly onReset: () =>
 
 export const ConsoleActions = ({ onRun, onReset }: ConsoleActionsProps) => (
   <div className="flex gap-2">
-    <button type="button" onClick={onRun} className={buttonVariants({ variant: "primary", className: "min-h-9 px-4" })}>
+    <button type="button" onClick={onRun} className={buttonVariants({ variant: "primary", className: "min-h-9 px-4 hover:bg-brand-hover!" })}>
       {REQUEST_CONSOLE_COPY.run}
     </button>
     <button type="button" onClick={onReset} className={buttonVariants({ variant: "ghost", className: "min-h-9 px-3" })}>

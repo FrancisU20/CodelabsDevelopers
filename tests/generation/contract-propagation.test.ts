@@ -7,7 +7,7 @@ import { createRequestDraft } from "@/request/create-request-draft";
 import { simulateRequest } from "@/simulation/simulate-request";
 import { ADDED_FIELD, ADDED_OPERATION, createExtendedDocument, createSource } from "../support/contract-fixture";
 
-const contract = await loadContract(createSource(createExtendedDocument()), "provisional");
+const contract = await loadContract(createSource(createExtendedDocument()), "production");
 const findOperation = (operationId: string) => {
   const operation = contract.operations.find(({ id }) => id === operationId);
   if (operation === undefined) throw new Error(`Missing ${operationId}`);

@@ -7,7 +7,6 @@ const SUPPORTED_MANIFEST_VERSION = 1;
 const BACKEND_REPOSITORY = "FrancisU20/CodelabsElectronicInvoicing";
 const COMMIT = /^[0-9a-f]{40}$/;
 const CHANNEL_REFS: Readonly<Record<ContractChannel, string>> = {
-  provisional: "refs/heads/dev",
   preview: "refs/heads/dev",
   production: "refs/heads/master",
 };

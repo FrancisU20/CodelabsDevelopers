@@ -1,1 +1,1 @@
-export type ContractChannel = "provisional" | "preview" | "production";
+export type ContractChannel = "preview" | "production";

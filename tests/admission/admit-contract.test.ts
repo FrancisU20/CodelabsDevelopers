@@ -4,7 +4,7 @@ import { admitContract } from "@/admission/admit-contract";
 import { oasdiffComparator } from "@/admission/oasdiff/oasdiff-comparator";
 import type { ContractManifest } from "@/contract/contract-manifest";
 import { loadContract } from "@/contract/load-contract";
-import { createExtendedDocument, createSource, readProvisionalDocument } from "../support/contract-fixture";
+import { createExtendedDocument, createSource, readPublishedDocument } from "../support/contract-fixture";
 
 interface Draft {
   [key: string]: Draft;
@@ -14,14 +14,14 @@ type Edit = (draft: Draft) => unknown;
 const DOCUMENT_PATH = "/v1/documents/{documentId}";
 const comparator = oasdiffComparator(".tools/oasdiff/oasdiff", "contract/incompatible-changes.txt");
 
-const edit = (change: Edit, version: string, document: object = readProvisionalDocument()) => {
+const edit = (change: Edit, version: string, document: object = readPublishedDocument()) => {
   const draft = structuredClone(document) as unknown as Draft;
   change(draft);
   return { ...draft, info: { ...(draft.info as object), version } };
 };
 
 const load = (document: object, overrides: Partial<ContractManifest>) =>
-  loadContract(createSource(document, overrides), "provisional");
+  loadContract(createSource(document, overrides), "production");
 
 const publish = (change: Edit = () => undefined) =>
   load(edit(change, "1.2.0"), { apiVersion: "1.2.0", activationSequence: 7 });
@@ -62,12 +62,12 @@ describe("admitContract", () => {
   it.each<[string, Edit]>([
     ["ResponseFieldRemoved", removeSequential],
     ["RequestFieldRemoved", (draft) => delete getSchemas(draft).InvoiceRequest?.properties?.secuencial],
-    ["OperationRemoved", (draft) => delete draft.paths?.["/v1/issuers/{issuerId}/delivery-capacity"]],
+    ["OperationRemoved", (draft) => delete draft.paths?.["/v1/issuers/{issuerId}/snapshot"]],
     ["TypeChanged", (draft) => Object.assign(getSchemas(draft).InvoiceRequest?.properties?.externalId ?? {}, { type: "integer" })],
     ["FieldBecameRequired", (draft) => asList(getSchemas(draft).InvoiceRequest?.required).push("secuencial")],
     ["ConstraintTightened", (draft) => Object.assign(getSchemas(draft).InvoiceRequest?.properties?.externalId ?? {}, { maxLength: 40 })],
     ["ScopeChanged", (draft) => Object.assign(getOperation(draft), { security: [{ oauth: ["invoicing/feed.read"] }] })],
-    ["ErrorResponseRemoved", removeResponse("/v1/issuers/{issuerId}/delivery-capacity", 503)],
+    ["ErrorResponseRemoved", removeResponse("/v1/issuers/{issuerId}/snapshot", 503)],
     ["ResponseValueAdded", (draft) => asList(getSchemas(draft).FiscalStatus?.enum).push("NEW_STATUS")],
     ["ResponseValueRemoved", (draft) => asList(getSchemas(draft).FiscalStatus?.enum).shift()],
   ])("admitContract_%s_BlocksCompatibility", async (_case, change) => {

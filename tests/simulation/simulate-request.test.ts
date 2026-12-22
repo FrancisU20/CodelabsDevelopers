@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadContract } from "@/contract/load-contract";
 import { createRequestDraft } from "@/request/create-request-draft";
 import { simulateRequest } from "@/simulation/simulate-request";
-import { createSource, readProvisionalDocument } from "../support/contract-fixture";
+import { createSource, readPublishedDocument } from "../support/contract-fixture";
 
-const { operations } = await loadContract(createSource(readProvisionalDocument()), "provisional");
+const { operations } = await loadContract(createSource(readPublishedDocument()), "production");
 const cases = operations.flatMap((operation) =>
   operation.scenarios.map((scenario) => ({ name: `${operation.id}/${scenario.id}`, operation, scenario })),
 );

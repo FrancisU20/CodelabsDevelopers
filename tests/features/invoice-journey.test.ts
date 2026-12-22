@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { INVOICE_JOURNEY_STEPS } from "@/features/overview/invoice-journey-steps";
 
 test("invoiceJourney_EveryStatus_ExistsInTheContract", () => {
-  const { components } = JSON.parse(readFileSync("contract/provisional/openapi.json", "utf8")) as {
+  const { components } = JSON.parse(readFileSync("contract/production/openapi.json", "utf8")) as {
     components: { schemas: { FiscalStatus: { enum: string[] } } };
   };
 

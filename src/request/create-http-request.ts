@@ -4,11 +4,13 @@ import type { PublicOperation } from "../contract/public-operation";
 import type { HttpRequest } from "./http-request";
 import type { RequestDraft } from "./request-draft";
 import type { RequestHeader } from "./request-header";
+import { REQUEST_VARIABLES } from "./request-variables";
 import type { TemplatePart } from "./template-part";
 import { variableName } from "./variable-name";
 
-const BASE_URL = "BASE_URL";
-const ACCESS_TOKEN = "ACCESS_TOKEN";
+const { accessToken, baseUrl } = REQUEST_VARIABLES;
+
+export const AUTHORIZATION = "Authorization";
 
 const PATH_PARAMETER = /\{([^}]+)\}/;
 
@@ -38,7 +40,7 @@ const createHeaders = (
   parameters: readonly OperationParameter[],
   draft: RequestDraft,
 ): RequestHeader[] => [
-  { name: "Authorization", value: [literal("Bearer "), variable(ACCESS_TOKEN)] },
+  { name: AUTHORIZATION, value: [literal("Bearer "), variable(accessToken)] },
   ...(operation.requestBody === null
     ? []
     : [{ name: "Content-Type", value: [literal(operation.requestBody.mediaType)] }]),
@@ -51,7 +53,7 @@ export const createHttpRequest = (operation: PublicOperation, draft: RequestDraf
   const parametersIn = (location: ParameterLocation) => operation.parameters.filter((entry) => entry.location === location);
   return {
     method: operation.method,
-    url: [variable(BASE_URL), ...createPath(operation.path, draft), ...createQuery(parametersIn("query"), draft)],
+    url: [variable(baseUrl), ...createPath(operation.path, draft), ...createQuery(parametersIn("query"), draft)],
     headers: createHeaders(operation, parametersIn("header"), draft),
     body: operation.requestBody === null ? null : draft.body,
   };

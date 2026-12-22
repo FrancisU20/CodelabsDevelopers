@@ -27,6 +27,18 @@ describe("contract propagation", () => {
     expect(items.map(({ name }) => name)).toContain("Consultar aviso de servicio");
   });
 
+  it("createPostmanCollection_AnyContract_HasNoCredentialsAndInheritsTheToken", () => {
+    const { auth, item, variable } = createPostmanCollection(contract);
+    const [authentication, ...groups] = item;
+    const operationRequests = groups.flatMap((group) => group.item).map(({ request }) => request);
+
+    expect(variable.filter(({ value }) => value !== "").map(({ key }) => key)).toEqual(["IDEMPOTENCY_KEY"]);
+    expect(variable.filter(({ description }) => description === "")).toEqual([]);
+    expect(auth).toEqual({ type: "bearer", bearer: [{ key: "token", value: "{{ACCESS_TOKEN}}", type: "string" }] });
+    expect(authentication?.item[0]?.request.auth?.type).toBe("basic");
+    expect(operationRequests.flatMap(({ header }) => header).filter(({ key }) => key === "Authorization")).toEqual([]);
+  });
+
   it("simulateRequest_AddedField_IsValidated", () => {
     const operation = findOperation("createInvoice");
     const [scenario] = operation.scenarios;

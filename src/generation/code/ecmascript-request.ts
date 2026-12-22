@@ -19,5 +19,6 @@ export const ecmascriptRequest = ({ method, url, headers, body }: HttpRequest): 
     ...headers.map(({ name, value }) => `    "${name}": ${quote(renderTemplate(value, syntax))},`),
     "  },",
     ...(body === null ? [] : [`  body: JSON.stringify(${indent(body, "  ")}),`]),
+    "  signal: AbortSignal.timeout(30_000),",
     "});",
   ].join("\n");

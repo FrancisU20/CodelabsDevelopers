@@ -22,7 +22,7 @@ const addHeader = ({ name, value }: RequestHeader): string =>
 const createCall = ({ method, url, headers, body }: HttpRequest): string => {
   const mediaType = headers.find(({ name }) => name === CONTENT_TYPE);
   return [
-    "using var client = new HttpClient();",
+    "using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };",
     `using var request = new HttpRequestMessage(HttpMethod.${pascalCase(method)}, $"${renderTemplate(url, syntax)}");`,
     ...headers.filter((header) => header !== mediaType).map(addHeader),
     ...(body === null || mediaType === undefined

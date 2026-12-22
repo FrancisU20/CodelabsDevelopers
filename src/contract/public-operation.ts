@@ -8,6 +8,7 @@ import type { Scenario } from "./scenario";
 export interface PublicOperation {
   readonly id: string;
   readonly title: string;
+  readonly description: string;
   readonly tag: string;
   readonly method: HttpMethod;
   readonly path: string;

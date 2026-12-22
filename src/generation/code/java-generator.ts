@@ -16,11 +16,13 @@ const syntax: TemplateSyntax = {
 const IMPORTS = `import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;`;
+import java.net.http.HttpResponse;
+import java.time.Duration;`;
 
 const createCall = ({ method, url, headers, body }: HttpRequest): string =>
   [
     "var request = HttpRequest.newBuilder()",
+    "    .timeout(Duration.ofSeconds(30))",
     `    .uri(URI.create(${renderTemplate(url, syntax, CONCATENATION)}))`,
     ...headers.map(({ name, value }) => `    .header("${name}", ${renderTemplate(value, syntax, CONCATENATION)})`),
     `    .method("${method.toUpperCase()}", HttpRequest.BodyPublishers.${body === null ? "noBody()" : "ofString(payload)"})`,

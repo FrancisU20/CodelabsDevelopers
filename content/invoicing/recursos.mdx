@@ -8,16 +8,15 @@ description: Descarga el contrato OpenAPI y la colección de Postman generada de
 | <a href="/invoicing/openapi.json" download="codelabs-invoicing-openapi.json">Contrato OpenAPI 3.1</a> | Generar clientes o validar solicitudes |
 | <a href="/invoicing/postman.json" download="codelabs-invoicing-postman.json">Colección de Postman</a> | Revisar y ejecutar cada operación con sus ejemplos |
 
-## Variables de la colección
+## Usa la colección de Postman
 
-La colección no incluye credenciales. Completa estas variables después de importarla:
+1. Importa el archivo y abre la pestaña **Variables** de la colección.
+2. Completa `BASE_URL`, `TOKEN_URL`, `CLIENT_ID`, `CLIENT_SECRET` e `ISSUER_ID`.
+3. Ejecuta **Autenticación → Obtener token**. Guarda el token en `ACCESS_TOKEN` para las demás solicitudes.
+4. Ejecuta cualquier operación. Para consultar un documento, escribe en `DOCUMENT_ID` el `id` que recibiste al emitirlo.
 
-| Variable | Contenido |
-|---|---|
-| `BASE_URL` | Dirección de la API |
-| `ACCESS_TOKEN` | Token de acceso vigente |
-| `ISSUER_ID` | Identificador del emisor |
-| `DOCUMENT_ID` | Identificador del documento que consultas |
-| `IDEMPOTENCY_KEY` | Clave única de cada operación |
+Cada operación incluye las respuestas posibles como ejemplos guardados.
 
-Guarda el token como valor actual de Postman, no como valor inicial, para que no se sincronice con tu equipo.
+`IDEMPOTENCY_KEY` genera una clave nueva en cada envío. Para [reintentar sin duplicar](/invoicing/reintentos), escribe la clave del envío original.
+
+La colección no incluye credenciales. Guarda las tuyas como valores actuales, no como valores iniciales, para que no se sincronicen con tu equipo.

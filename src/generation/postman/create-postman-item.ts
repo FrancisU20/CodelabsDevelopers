@@ -1,7 +1,7 @@
 import { findScenarioExample } from "../../contract/find-scenario-example";
 import type { PublicOperation } from "../../contract/public-operation";
 import type { Scenario } from "../../contract/scenario";
-import { createHttpRequest } from "../../request/create-http-request";
+import { AUTHORIZATION, createHttpRequest } from "../../request/create-http-request";
 import { createRequestDraft } from "../../request/create-request-draft";
 import type { TemplatePart } from "../../request/template-part";
 import type { PostmanItem } from "./postman-item";
@@ -18,7 +18,7 @@ const createRequest = (operation: PublicOperation, exampleName?: string): Postma
   return {
     method: method.toUpperCase(),
     url: renderText(url),
-    header: headers.map(({ name, value }) => ({ key: name, value: renderText(value) })),
+    header: headers.filter(({ name }) => name !== AUTHORIZATION).map(({ name, value }) => ({ key: name, value: renderText(value) })),
     ...(body === null ? {} : { body: { mode: "raw", raw: body, options: { raw: { language: "json" } } } }),
   };
 };
@@ -33,6 +33,6 @@ const createResponse = (operation: PublicOperation, scenario: Scenario): Postman
 
 export const createPostmanItem = (operation: PublicOperation): PostmanItem => ({
   name: operation.title,
-  request: createRequest(operation),
+  request: { description: operation.description, ...createRequest(operation) },
   response: operation.scenarios.map((scenario) => createResponse(operation, scenario)),
 });

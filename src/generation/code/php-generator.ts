@@ -31,11 +31,10 @@ if ($response === false) {
 }
 
 $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-$result = json_decode($response, true, flags: JSON_THROW_ON_ERROR);
 if ($status >= 400) {
-    throw new RuntimeException("{$status} {$result['code']}");
+    throw new RuntimeException("{$status} {$response}");
 }
-print_r($result);`;
+print_r(json_decode($response, true, flags: JSON_THROW_ON_ERROR));`;
 
 export const phpGenerator: CodeGenerator = {
   id: "php",

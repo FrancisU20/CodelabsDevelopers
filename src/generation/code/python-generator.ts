@@ -22,10 +22,9 @@ const createCall = ({ method, url, headers, body }: HttpRequest): string =>
     ")",
   ].join("\n");
 
-const RESULT = `result = response.json()
-if not response.ok:
-    raise RuntimeError(f"{response.status_code} {result['code']}")
-print(result)`;
+const RESULT = `if not response.ok:
+    raise RuntimeError(f"{response.status_code} {response.text}")
+print(response.json())`;
 
 export const pythonGenerator: CodeGenerator = {
   id: "python",

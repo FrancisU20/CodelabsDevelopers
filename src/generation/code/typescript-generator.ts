@@ -10,8 +10,7 @@ const READ_VARIABLE = `const readVariable = (name: string): string => {
 };`;
 
 const RESULT = `if (!response.ok) {
-  const failure = (await response.json()) as { code: string };
-  throw new Error(\`\${response.status} \${failure.code}\`);
+  throw new Error(\`\${response.status} \${await response.text()}\`);
 }
 console.log(await response.json());`;
 

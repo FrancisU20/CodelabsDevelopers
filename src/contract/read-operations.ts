@@ -62,6 +62,7 @@ const readOperation = (
   return {
     id: operation.operationId,
     title: operation.summary,
+    description: operation.description ?? "",
     tag: readTag(document, operation.tags),
     method,
     path,

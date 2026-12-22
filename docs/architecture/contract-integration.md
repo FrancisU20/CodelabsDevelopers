@@ -180,6 +180,10 @@ La detención afecta solo a la documentación. Ningún paso del portal puede des
 | Guías MDX | Revisa datos fiscales | Dueño |
 | Activación | Tras verificar el despliegue | Publica |
 
+### Comprobación de los ejemplos
+
+`npm run examples` ejecuta cada ejemplo publicado contra una API local y compara método, ruta, cabeceras y cuerpo con el contrato. También comprueba que un `401` termine en un error legible. Un lenguaje sin entorno instalado se informa como `SKIPPED`.
+
 ## 10. Documentación editorial
 
 Cada guía MDX declara las operaciones y campos que explica:

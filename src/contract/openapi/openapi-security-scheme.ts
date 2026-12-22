@@ -1,4 +1,6 @@
+import type { ClientCredentialsFlow } from "./client-credentials-flow";
+
 export interface OpenApiSecurityScheme {
   readonly type: string;
-  readonly flows?: { readonly clientCredentials?: { readonly scopes: Readonly<Record<string, string>> } };
+  readonly flows?: { readonly clientCredentials?: ClientCredentialsFlow };
 }

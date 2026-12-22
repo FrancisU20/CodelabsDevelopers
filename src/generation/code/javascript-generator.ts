@@ -3,11 +3,10 @@ import type { CodeGenerator } from "./code-generator";
 import { ecmascriptRequest } from "./ecmascript-request";
 import { joinSections } from "./join-sections";
 
-const RESULT = `const result = await response.json();
-if (!response.ok) {
-  throw new Error(\`\${response.status} \${result.code}\`);
+const RESULT = `if (!response.ok) {
+  throw new Error(\`\${response.status} \${await response.text()}\`);
 }
-console.log(result);`;
+console.log(await response.json());`;
 
 export const javascriptGenerator: CodeGenerator = {
   id: "javascript",

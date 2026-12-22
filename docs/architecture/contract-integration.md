@@ -62,11 +62,11 @@ El backend mantiene una lista explícita de operaciones. Lo que no figura queda 
 | `preview` | Sí, con distintivo | No |
 | `internal` | No | No |
 
-El nivel aplica a operaciones, campos y valores de enumeración. Extensiones que el portal entiende:
+El nivel aplica a operaciones, campos y esquemas. Un valor de enumeración sin liberar se omite del contrato de producción. El portal rechaza un contrato de producción con cualquier nivel distinto de `released`, en cualquier parte del documento. Extensiones que el portal entiende:
 
 | Extensión | Ubicación | Uso |
 |---|---|---|
-| `x-codelabs-availability` | Operación, campo, valor | `released` o `preview` |
+| `x-codelabs-availability` | Operación, campo, esquema | `released` o `preview` |
 | `x-codelabs-scenarios` | Operación | Escenarios del simulador |
 | `x-codelabs-idempotency` | Operación | `required`, `none` y clave de negocio |
 | `x-codelabs-retry` | Respuesta | `safe-same-key`, `after-header` o `do-not-retry` |
@@ -92,6 +92,8 @@ x-codelabs-scenarios:
 Cada ejemplo de respuesta sin escenario declarado se ofrece igualmente en el simulador, con su `summary` como título. Cuando la solicitud no cumple el esquema, el simulador usa el ejemplo `invalidRequest` de la respuesta `400`.
 
 `example` apunta a un ejemplo con nombre de esa misma respuesta. El backend prueba que todas las referencias existan y cumplan el esquema. Una extensión desconocida se ignora con advertencia.
+
+Cada operación declara todos sus parámetros. El portal rechaza `webhooks`, los parámetros comunes a una ruta y los métodos distintos de `get`, `post`, `put`, `patch` y `delete`, porque no los mostraría.
 
 ## 5. Flujo
 
@@ -143,7 +145,7 @@ Permisos de cada trabajo del portal:
 3. Todo ejemplo cumple su esquema y es aceptado o rechazado por el validador real según lo declarado.
 4. Rutas, scopes, códigos y enumeraciones coinciden con el código.
 5. `oasdiff breaking` contra la última release de producción, salvo en una reversión.
-6. Búsqueda de patrones prohibidos: cuentas, ARN, dominios internos, RUC y correos no sintéticos.
+6. Búsqueda de patrones prohibidos: cuentas, ARN, dominios internos, RUC, claves de acceso de 49 dígitos y correos no sintéticos.
 7. Al activar, toda operación `released` y su scope existen en la plantilla sintetizada del build desplegado. Las rutas de producción dependen de la configuración del despliegue, no solo del código.
 
 **En el portal, antes de generar**
@@ -207,12 +209,14 @@ La automatización guarda la huella de cada referencia. Si cambia, abre un issue
 | Dos ejecuciones simultáneas | Grupo de concurrencia único, sin cancelar la que está en curso. Toda ejecución construye el `master` vigente con la mayor secuencia, así que reemplazar una en espera no pierde nada |
 | Digest, procedencia o esquema inválido | No publica y abre un issue |
 | Fallo de QA | Se conserva el sitio vigente |
-| Fallo durante la subida | Primero recursos con hash sin borrar los anteriores, después HTML y al final `release.json`. Los recursos con hash no se borran, y el rol de publicación tiene denegado hacerlo. Se repite o se restaura la release anterior del portal |
+| Fallo durante la subida | Primero recursos con hash sin borrar los anteriores, después HTML y al final `release.json`. Los recursos con hash no se borran, y el rol de publicación tiene denegado hacerlo. El `release.json` anterior queda vigente, así que la siguiente ejecución vuelve a publicar. Para volver atrás se fija la release anterior |
+| Repetición de una ejecución de GitHub | No resuelve ni sube nada, para no deshacer una reversión. Tampoco desplaza a una ejecución en espera. Se lanza una ejecución nueva |
+| El sitio no tiene `release.json` | Se publica por primera vez si no hay releases `portal-*`. Si las hay, se detiene hasta fijar una |
 | Desfase mayor a 24 horas | Issue único de desincronización |
 
 **Reversión de la API.** El backend copia byte a byte el `openapi.json` de la secuencia anterior y lo publica con una secuencia mayor, `activationKind: "rollback"` y `rollbackOf`. No se reutiliza la comprobación de HEAD de `master` del despliegue, porque una reversión parte de un commit anterior.
 
-**Reversión del portal.** El archivo `publication/pinned-release` en `master` fija la release `portal-*` que debe servirse. Mientras exista, las ejecuciones programadas la respetan. Si su contrato no corresponde a la API vigente, se exige corregir hacia adelante.
+**Reversión del portal.** El archivo `publication/pinned-release` en `master` fija la release `portal-*` que debe servirse. Mientras exista, toda ejecución la restaura de nuevo, también las programadas, aunque `release.json` coincida. Así se completa una restauración que falló a medias. Si su contrato no corresponde a la API vigente, se exige corregir hacia adelante.
 
 Cada release `portal-*` conserva versión del portal, commit, versión de API, commit del backend, digest, secuencia y resultado de la verificación en vivo.
 

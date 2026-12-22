@@ -130,6 +130,17 @@ describe("admitContract", () => {
       (draft) => Object.assign(draft.paths ?? {}, { "/v1/copies/{documentId}": draft.paths?.[DOCUMENT_PATH] }),
       "unique-operations",
     ],
+    [
+      "ParametersSharedByThePath",
+      (draft) => Object.assign(draft.paths?.[DOCUMENT_PATH] ?? {}, { parameters: getOperation(draft).parameters }),
+      "supported-content",
+    ],
+    [
+      "UnsupportedMethod",
+      (draft) => Object.assign(draft.paths?.[DOCUMENT_PATH] ?? {}, { head: { responses: { 200: { description: "" } } } }),
+      "supported-content",
+    ],
+    ["Webhook", (draft) => Object.assign(draft, { webhooks: { documentChanged: {} } }), "supported-content"],
     ["OperationWithoutScope", (draft) => Object.assign(getOperation(draft), { security: [] }), "operation-security"],
     ["OperationWithoutForbidden", removeResponse(DOCUMENT_PATH, 403), "operation-responses"],
     [
@@ -148,6 +159,7 @@ describe("admitContract", () => {
     ["ResourceName", "arn:aws:s3:::bucket"],
     ["Host", "abc.execute-api.us-east-1.amazonaws.com"],
     ["TaxIdentifier", "1790012345001"],
+    ["AccessKeyNumber", "7".repeat(49)],
     ["Email", "persona@empresa.ec"],
     ["AccessKey", `AKIA${"A".repeat(16)}`],
   ])("admitContract_PrivateDataWith%s_BlocksWithoutRepeatingIt", async (_case, text) => {

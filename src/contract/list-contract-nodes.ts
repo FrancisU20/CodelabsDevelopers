@@ -1,5 +1,5 @@
-import type { JsonValue } from "../contract/json-value";
 import type { ContractNode } from "./contract-node";
+import type { JsonValue } from "./json-value";
 
 const ROOT = "#";
 

@@ -1,3 +1,4 @@
+import type { JsonValue } from "../contract/json-value";
 import type { OperationParameter } from "../contract/operation-parameter";
 import type { RequestDraft } from "../request/request-draft";
 import { createValidator } from "./create-validator";
@@ -6,7 +7,7 @@ import type { Violation } from "./violation";
 const NUMERIC_TYPES = new Set(["integer", "number"]);
 const DECIMAL = /^-?\d+(\.\d+)?$/;
 
-const readValue = (type: unknown, text: string): string | number =>
+const readValue = (type: JsonValue | undefined, text: string): string | number =>
   typeof type === "string" && NUMERIC_TYPES.has(type) && DECIMAL.test(text) ? Number(text) : text;
 
 export const findParameterViolations = (

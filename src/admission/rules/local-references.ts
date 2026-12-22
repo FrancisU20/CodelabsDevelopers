@@ -1,6 +1,6 @@
 import type { JsonValue } from "../../contract/json-value";
 import type { ContractRule } from "../contract-rule";
-import { listContractNodes } from "../list-contract-nodes";
+import { listContractNodes } from "../../contract/list-contract-nodes";
 
 const LOCAL_PREFIX = "#/";
 

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: publish
+  group: publish${{ github.run_attempt > 1 && format('-rerun-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 permissions: {}
@@ -22,7 +22,7 @@ env:
 
 jobs:
   resolve:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -39,11 +39,11 @@ jobs:
           node-version: "22.23.3"
           package-manager-cache: false
       - name: Read the live release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: scripts/publication/read-live-release.sh
       - name: Read the pinned release
         id: pin
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: scripts/publication/resolve-pin.sh | tee --append "$GITHUB_OUTPUT"
       - name: Create a contract reader token
         id: reader
@@ -69,7 +69,7 @@ jobs:
           name: contract
           path: contract-release
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   build:
     needs: resolve
@@ -129,7 +129,7 @@ jobs:
 
   deploy:
     needs: [resolve, build, restore]
-    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.restore.result == 'success') }}
+    if: ${{ !cancelled() && github.run_attempt == 1 && (needs.build.result == 'success' || needs.restore.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: site
-      - run: mkdir site && tar --extract --gzip --file site.tar.gz --directory site
+      - run: mkdir site && tar --extract --touch --gzip --file site.tar.gz --directory site
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
         with:
           role-to-assume: ${{ secrets.AWS_PUBLISHER_ROLE }}

@@ -1,6 +1,6 @@
 import type { JsonValue } from "../../contract/json-value";
 import type { ContractRule } from "../contract-rule";
-import { listContractNodes } from "../list-contract-nodes";
+import { listContractNodes } from "../../contract/list-contract-nodes";
 
 const PREFIX = "x-codelabs-";
 const KNOWN = new Set(["availability", "scenarios", "idempotency", "retry"].map((name) => `${PREFIX}${name}`));

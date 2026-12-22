@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
+import type { PageOf } from "./page-of";
+import type { PortalPage } from "./portal-page";
 import { REFERENCE_DIRECTORY, source } from "./source";
-
-type PortalPage = ReturnType<typeof source.getPages>[number];
-type PageOf<Kind extends PortalPage["type"]> = Extract<PortalPage, { type: Kind }>;
 
 const isPageOf =
   <Kind extends PortalPage["type"]>(kind: Kind) =>

@@ -37,6 +37,9 @@ export const createSource = (document: object, overrides?: Partial<ContractManif
 
 export const ADDED_FIELD = "costCenter";
 export const ADDED_OPERATION = "getServiceNotice";
+export const ADDED_HEADER = "Notice-Window";
+const ADDED_ERROR = "NOTICE_LIMITED";
+export const ADDED_ERROR_TITLE = "Límite de avisos";
 const NOTICE = "Aviso de prueba";
 
 const withAddedField = (schemas: JsonObject): JsonObject => {
@@ -48,6 +51,7 @@ const withAddedField = (schemas: JsonObject): JsonObject => {
 const addedOperation = {
   operationId: ADDED_OPERATION,
   summary: "Consultar aviso de servicio",
+  deprecated: true,
   tags: ["emisores"],
   security: [{ oauth: ["invoicing/documents.read"] }],
   "x-codelabs-availability": "preview",
@@ -55,6 +59,16 @@ const addedOperation = {
   responses: {
     401: { description: "Token no válido" },
     403: { description: "Permiso insuficiente" },
+    429: {
+      description: "Demasiadas solicitudes",
+      headers: { [ADDED_HEADER]: { description: NOTICE, schema: { type: "string" } } },
+      content: {
+        "application/json": {
+          schema: { $ref: "#/components/schemas/Error" },
+          examples: { limited: { summary: ADDED_ERROR_TITLE, value: { code: ADDED_ERROR } } },
+        },
+      },
+    },
     200: {
       description: NOTICE,
       content: {

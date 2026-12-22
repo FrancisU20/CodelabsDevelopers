@@ -13,7 +13,7 @@ const ALLOWED_LAYERS = {
   admission: ["contract", "simulation"],
   editorial: ["contract"],
   features: ["contract", "request", "generation", "simulation"],
-  composition: ["contract", "request", "generation", "features"],
+  composition: ["contract", "request", "generation", "editorial", "features"],
 };
 const FRAMEWORK_FREE = new Set(["contract", "request", "generation", "simulation", "admission", "editorial"]);
 

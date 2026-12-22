@@ -13,6 +13,8 @@ Los errores usan un código HTTP y un cuerpo con `code`:
 
 Toma decisiones con `code`, no solo con el código HTTP. La API no indica qué campo causó `INVALID_REQUEST` o `INVALID_INVOICE`. El simulador de la [referencia](/invoicing/referencia/facturas/create-invoice) señala los campos que no cumplen el formato.
 
+Al emitir una factura, `INVALID_REQUEST` también indica totales que no cuadran o un `secuencial` que no corresponde al [tipo de numeración](/invoicing/numeracion).
+
 Prepara tu sistema para recibir una respuesta sin `code`: un intermediario de red puede contestar antes que la API.
 
 ## Códigos

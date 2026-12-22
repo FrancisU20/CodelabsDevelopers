@@ -7,5 +7,5 @@ import { createSource, readProvisionalDocument } from "../support/contract-fixtu
 test("errorCatalog_EveryContractCode_HasGuidance", async () => {
   const { operations } = await loadContract(createSource(readProvisionalDocument()), "provisional");
 
-  expect(listDocumentedErrors(operations).map(({ code }) => code)).toEqual(Object.keys(ERROR_GUIDANCE).sort());
+  expect(listDocumentedErrors(operations).map(({ term }) => term).sort()).toEqual(Object.keys(ERROR_GUIDANCE).sort());
 });

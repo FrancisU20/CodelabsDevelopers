@@ -12,6 +12,7 @@ export interface PublicOperation {
   readonly method: HttpMethod;
   readonly path: string;
   readonly availability: Availability;
+  readonly securitySchemes: readonly string[];
   readonly parameters: readonly OperationParameter[];
   readonly requestBody: OperationBody | null;
   readonly responses: readonly OperationResponse[];

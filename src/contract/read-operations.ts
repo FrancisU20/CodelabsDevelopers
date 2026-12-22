@@ -1,5 +1,6 @@
 import { HTTP_METHODS, type HttpMethod } from "./http-method";
 import type { OpenApiDocument } from "./openapi/openapi-document";
+import type { OpenApiHeader } from "./openapi/openapi-header";
 import type { OpenApiOperation } from "./openapi/openapi-operation";
 import type { OpenApiParameter } from "./openapi/openapi-parameter";
 import type { OpenApiRequestBody } from "./openapi/openapi-request-body";
@@ -9,6 +10,7 @@ import type { OperationParameter } from "./operation-parameter";
 import type { OperationResponse } from "./operation-response";
 import type { PublicOperation } from "./public-operation";
 import { readBody } from "./read-body";
+import type { ResponseHeader } from "./response-header";
 
 const UNTAGGED = "general";
 
@@ -20,10 +22,21 @@ const readParameters = (document: OpenApiDocument, operation: OpenApiOperation):
     .map((node) => resolveReference<OpenApiParameter>(document, node))
     .map(({ name, in: location, required = false, description = "" }) => ({ name, location, required, description }));
 
+const readHeaders = (document: OpenApiDocument, headers: OpenApiResponse["headers"]): ResponseHeader[] =>
+  Object.entries(headers ?? {}).map(([name, node]) => ({
+    name,
+    description: resolveReference<OpenApiHeader>(document, node).description ?? "",
+  }));
+
 const readResponses = (document: OpenApiDocument, operation: OpenApiOperation): OperationResponse[] =>
   Object.entries(operation.responses).map(([status, node]) => {
-    const { description, content } = resolveReference<OpenApiResponse>(document, node);
-    return { status: Number(status), description, body: readBody(document, content) };
+    const { description, headers, content } = resolveReference<OpenApiResponse>(document, node);
+    return {
+      status: Number(status),
+      description,
+      headers: readHeaders(document, headers),
+      body: readBody(document, content),
+    };
   });
 
 const readRequestBody = (document: OpenApiDocument, operation: OpenApiOperation) => {
@@ -43,6 +56,7 @@ const readOperation = (
   method,
   path,
   availability: operation["x-codelabs-availability"],
+  securitySchemes: (operation.security ?? []).flatMap((requirement) => Object.keys(requirement)),
   parameters: readParameters(document, operation),
   requestBody: readRequestBody(document, operation),
   responses: readResponses(document, operation),

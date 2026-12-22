@@ -16,7 +16,7 @@ export const ERROR_GUIDANCE: Readonly<Record<string, string>> = {
   INVALID_FEED_CURSOR: "Usa el último cursor guardado de este emisor.",
   INVALID_FEED_REQUEST: "Revisa los parámetros cursor y limit.",
   INVALID_INVOICE: "La factura no cumple las reglas del comprobante. Revisa sus datos.",
-  INVALID_REQUEST: "Revisa el formato, las cabeceras, los totales y el campo secuencial.",
+  INVALID_REQUEST: "Revisa los parámetros, las cabeceras y el cuerpo con la referencia.",
   INVALID_TOKEN: "Pide un token nuevo y repite una vez.",
   ISSUER_NOT_PERMITTED: "Revisa el emisor. Tu cliente no está habilitado para él.",
   NOT_FOUND: "Revisa el identificador. También ocurre si no tienes acceso.",

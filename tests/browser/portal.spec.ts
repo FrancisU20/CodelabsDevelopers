@@ -19,8 +19,9 @@ test("simulator_RunScenario_ShowsResponseUsingOnlyPortalRequests", async ({ page
   await page.getByLabel("Escenario").selectOption("idempotency-key-reused");
   await page.getByRole("button", { name: "Simular solicitud" }).click();
 
-  await expect(page.getByText("HTTP 409")).toBeVisible();
-  await expect(page.getByText("IDEMPOTENCY_KEY_REUSED").last()).toBeVisible();
+  const simulator = page.getByRole("complementary", { name: "Emitir una factura" });
+  await expect(simulator.getByText("HTTP 409")).toBeVisible();
+  await expect(simulator.getByText("IDEMPOTENCY_KEY_REUSED")).toBeVisible();
   expect(external).toEqual([]);
   expect(failures).toEqual([]);
 });
@@ -64,6 +65,30 @@ test("search_KeyboardShortcut_OpensTheSelectedOperation", async ({ page }) => {
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(CREATE_INVOICE);
+});
+
+test("search_FieldName_OpensItsReferenceSection", async ({ page }) => {
+  await page.goto("/invoicing");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByPlaceholder("Buscar").fill("codigoPorcentaje");
+
+  await page.getByRole("dialog").getByText("codigoPorcentaje:").first().click();
+
+  await expect(page).toHaveURL(`${CREATE_INVOICE}#request-body`);
+});
+
+test("reference_CreateInvoice_ListsHeadersErrorsAndGuides", async ({ page }) => {
+  await page.goto(CREATE_INVOICE);
+
+  await expect(page.getByRole("region", { name: "Cabeceras de respuesta" })).toContainText("Retry-After");
+  await expect(page.getByRole("region", { name: "Códigos de error" })).toContainText("BUSINESS_KEY_CONFLICT");
+  await expect(page.getByRole("navigation", { name: "Guías relacionadas" }).getByRole("link")).toHaveText([
+    "Autenticación",
+    "Numeración",
+    "Emite tu primera factura",
+    "Reintentos sin duplicados",
+  ]);
 });
 
 PORTAL_PAGES.forEach((path) =>

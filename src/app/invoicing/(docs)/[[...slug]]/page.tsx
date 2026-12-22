@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { guideComponents } from "@/composition/guide-components";
 import { findPageOperation, operationUrls } from "@/composition/operations";
+import { findRelatedGuides } from "@/composition/related-guides";
 import { source } from "@/composition/source";
 import { ApiReference } from "@/features/api-reference/api-reference";
 import { stripCodeMarks } from "@/features/shell/strip-code-marks";
@@ -14,13 +15,15 @@ const findPage = async ({ params }: InvoicingPageProps) => source.getPage((await
 const InvoicingPage = async (props: InvoicingPageProps) => {
   const page = await findPage(props);
   if (page.type === "reference") {
+    const operation = findPageOperation(page);
     return (
       <DocsPage full>
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsBody>
           <ApiReference
-            operation={findPageOperation(page)}
+            operation={operation}
             operationUrls={operationUrls}
+            guides={await findRelatedGuides(operation)}
             page={page.data.getOpenAPIPageProps()}
           />
         </DocsBody>

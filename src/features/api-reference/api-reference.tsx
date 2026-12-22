@@ -12,8 +12,16 @@ const OpenApiPage = createOpenAPIPageBase({
   playground: { enabled: false },
   generateTypeScriptDefinitions: false,
   content: {
-    renderOperationLayout: ({ description, authSchemes, parameters, body, responses, apiPlayground }) => (
-      <OperationLayout description={description} endpoint={apiPlayground}>
+    renderOperationLayout: ({ header, description, authSchemes, parameters, body, responses, apiPlayground }) => (
+      <OperationLayout
+        summary={
+          <>
+            {header}
+            {description}
+            {apiPlayground}
+          </>
+        }
+      >
         {authSchemes}
         {parameters}
         {body}
@@ -25,8 +33,8 @@ const OpenApiPage = createOpenAPIPageBase({
 
 type ApiReferenceProps = OperationView & { readonly page: ComponentProps<typeof OpenApiPage> };
 
-export const ApiReference = ({ operation, operationUrls, page }: ApiReferenceProps) => (
-  <OperationContext value={{ operation, operationUrls }}>
+export const ApiReference = ({ page, ...view }: ApiReferenceProps) => (
+  <OperationContext value={view}>
     <OpenApiPage {...page} showDescription />
   </OperationContext>
 );

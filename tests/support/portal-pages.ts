@@ -10,6 +10,8 @@ export const PORTAL_PAGES = [
   "/invoicing/archivos-y-correo",
   "/invoicing/errores",
   "/invoicing/recursos",
+  "/invoicing/convenciones",
   "/invoicing/referencia/facturas/create-invoice",
+  "/invoicing/referencia/sincronizacion/list-changes",
   "/404",
 ] as const;

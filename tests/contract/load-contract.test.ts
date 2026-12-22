@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadContract } from "@/contract/load-contract";
 import { findViolations } from "@/simulation/find-violations";
-import { createContractFiles, createSource, readProvisionalDocument } from "../support/contract-fixture";
+import { createContractFiles, createSource, PRODUCTION_ORIGIN, readProvisionalDocument } from "../support/contract-fixture";
 
 const document = readProvisionalDocument();
 const invoicePath = "/v1/issuers/{issuerId}/invoices";
@@ -39,10 +39,11 @@ describe("loadContract", () => {
 
   it.each([
     ["provisional channel", createSource(document), "Expected channel production"],
-    ["missing sequence", createSource(document, { channel: "production" }), "activation sequence"],
+    ["development origin", createSource(document, { channel: "production" }), "unexpected origin"],
+    ["missing sequence", createSource(document, PRODUCTION_ORIGIN), "activation sequence"],
     [
       "preview operation",
-      createSource(document, { channel: "production", activationSequence: 1 }),
+      createSource(document, { ...PRODUCTION_ORIGIN, activationSequence: 1 }),
       "Operations not allowed in production",
     ],
   ])("loadContract_ProductionWith %s_Rejects", async (_case, source, message) => {

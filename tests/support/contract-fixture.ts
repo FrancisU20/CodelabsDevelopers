@@ -26,6 +26,11 @@ export const createContractFiles = (document: object, overrides: Partial<Contrac
   return { manifest: JSON.stringify(manifest), document: bytes };
 };
 
+export const PRODUCTION_ORIGIN: Partial<ContractManifest> = {
+  channel: "production",
+  backend: { ...readJson<ContractManifest>("manifest.json").backend, ref: "refs/heads/master" },
+};
+
 export const createSource = (document: object, overrides?: Partial<ContractManifest>): ContractSource => ({
   read: async () => createContractFiles(document, overrides),
 });
@@ -48,6 +53,8 @@ const addedOperation = {
   "x-codelabs-availability": "preview",
   "x-codelabs-scenarios": [{ id: "notice", title: NOTICE, status: 200, example: "notice" }],
   responses: {
+    401: { description: "Token no válido" },
+    403: { description: "Permiso insuficiente" },
     200: {
       description: NOTICE,
       content: {

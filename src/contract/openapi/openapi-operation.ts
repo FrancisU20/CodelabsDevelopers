@@ -12,6 +12,7 @@ export interface OpenApiOperation {
   readonly parameters?: readonly (OpenApiParameter | OpenApiReference)[];
   readonly requestBody?: OpenApiRequestBody | OpenApiReference;
   readonly responses: Readonly<Record<string, OpenApiResponse | OpenApiReference>>;
+  readonly security?: readonly Readonly<Record<string, readonly string[]>>[];
   readonly "x-codelabs-availability": Availability;
   readonly "x-codelabs-scenarios"?: readonly Scenario[];
 }

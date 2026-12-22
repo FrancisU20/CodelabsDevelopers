@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { getOperation, getOperationPage } from "../support/portal-contract";
 import { PORTAL_PAGES } from "../support/portal-pages";
 
+const invoice = getOperation("createInvoice");
 const THEMES = ["light", "dark"] as const;
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -14,8 +16,8 @@ const OPEN_STATES: Readonly<Record<string, (page: Page) => Promise<void>>> = {
   search: async (page) => {
     await page.keyboard.press("ControlOrMeta+k");
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox").fill("emitir una factura");
-    await expect(dialog.getByText("Emitir una factura").first()).toBeVisible();
+    await dialog.getByRole("combobox").fill(invoice.title.toLowerCase());
+    await expect(dialog.getByText(invoice.title).first()).toBeVisible();
   },
   phoneMenu: async (page) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -33,7 +35,7 @@ Object.entries(OPEN_STATES).forEach(([state, open]) =>
   THEMES.forEach((colorScheme) =>
     test(`state_${state}_${colorScheme}_MeetsWcag`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-      await page.goto("/invoicing/referencia/facturas/create-invoice");
+      await page.goto(getOperationPage("createInvoice"));
       await page.waitForLoadState("networkidle");
       await open(page);
 

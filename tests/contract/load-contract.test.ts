@@ -14,6 +14,16 @@ const withInvoiceScenario = (scenario: object) => {
   };
 };
 
+const releasedText = JSON.stringify(document).replaceAll('"x-codelabs-availability":"preview"', '"x-codelabs-availability":"released"');
+
+const withPreviewSchema = (pointer: "field" | "schema") => {
+  const released = JSON.parse(releasedText) as typeof document;
+  const schemas = released.components?.schemas as Record<string, { properties: Record<string, object> }>;
+  const target = pointer === "field" ? schemas.InvoiceRequest?.properties.deliveryEmail : schemas.FiscalStatus;
+  Object.assign(target ?? {}, { "x-codelabs-availability": "preview" });
+  return released;
+};
+
 const scenario = { id: "broken", title: "Broken", status: 202, example: "accepted" };
 
 describe("loadContract", () => {
@@ -44,10 +54,25 @@ describe("loadContract", () => {
     [
       "preview operation",
       createSource(document, { ...PRODUCTION_ORIGIN, activationSequence: 1 }),
-      "Operations not allowed in production",
+      "Content not allowed in production",
     ],
   ])("loadContract_ProductionWith %s_Rejects", async (_case, source, message) => {
     await expect(loadContract(source, "production")).rejects.toThrow(message);
+  });
+
+  it("loadContract_EverythingReleased_IsAcceptedInProduction", async () => {
+    const source = createSource(JSON.parse(releasedText) as object, { ...PRODUCTION_ORIGIN, activationSequence: 1 });
+
+    await expect(loadContract(source, "production")).resolves.toBeDefined();
+  });
+
+  it.each([
+    ["field", "InvoiceRequest/properties/deliveryEmail"],
+    ["schema", "FiscalStatus"],
+  ] as const)("loadContract_ReleasedOperationWithPreview %s_Rejects", async (pointer, location) => {
+    const source = createSource(withPreviewSchema(pointer), { ...PRODUCTION_ORIGIN, activationSequence: 1 });
+
+    await expect(loadContract(source, "production")).rejects.toThrow(`#/components/schemas/${location}/`);
   });
 
   it.each([

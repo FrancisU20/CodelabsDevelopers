@@ -1,4 +1,4 @@
-import type { JsonValue } from "../contract/json-value";
+import type { JsonValue } from "./json-value";
 
 export interface ContractNode {
   readonly location: string;

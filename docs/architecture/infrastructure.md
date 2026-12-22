@@ -49,7 +49,9 @@ Cada paso necesita autorización de Francisco.
 2. Desplegar la pila de forma manual con SSO.
 3. Crear la GitHub App `codelabs-contract-reader` y guardar las variables y el secreto.
 4. Recibir del backend la primera release de contrato de producción.
-5. Llevar los flujos a `master`, que publica el sitio.
+5. Llevar los flujos a `master`, que publica el sitio, y dejar `master` como rama predeterminada. GitHub solo ejecuta la revisión programada en esa rama.
+
+Las releases inmutables deben activarse en el backend antes del paso 4: una release de contrato creada antes detendría todas las publicaciones.
 
 Llevar los flujos a `master` antes del paso 3 haría fallar la revisión programada y abriría un aviso.
 
@@ -76,7 +78,7 @@ El bucket, la distribución y el rol se guardan como secretos para que GitHub lo
 
 1. **resolve** busca el último contrato, comprueba su origen y decide si hay algo que publicar.
 2. **build** admite el contrato, ejecuta las pruebas y construye. No tiene secretos.
-3. **deploy** sube los recursos, luego las páginas, comprueba el sitio y al final sube `release.json`.
+3. **deploy** sube los recursos, luego las páginas, compara cada página publicada y al final sube `release.json`. No corre al repetir una ejecución: se lanza una nueva.
 4. **record** guarda el sitio exacto en una release `portal-*`.
 5. **report** abre un issue si algo falla o si hay guías por revisar.
 

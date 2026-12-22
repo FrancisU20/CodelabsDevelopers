@@ -1,22 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ActivationManifest } from "./activation-manifest.ts";
-import type { ContractRegistry } from "./contract-registry.ts";
 import { createReleaseState } from "./create-release-state.ts";
 import { findActivationTag } from "./find-activation-tag.ts";
 import { type Activation, listActivations } from "./list-activations.ts";
 import { needsPublication } from "./needs-publication.ts";
-import type { ReleaseState } from "./release-state.ts";
+import type { PublicationAction } from "./publication-action.ts";
+import type { PublicationRequest } from "./publication-request.ts";
 import { verifyActivation } from "./verify-activation.ts";
-
-interface PublicationRequest {
-  readonly registry: ContractRegistry;
-  readonly live: ReleaseState | null;
-  readonly portalCommit: string;
-  readonly directory: string;
-}
-
-export type PublicationAction = "publish" | "none";
 
 const downloadCandidate = ({ registry, directory }: PublicationRequest, activation: Activation): ActivationManifest => {
   const candidate = join(directory, "candidate");

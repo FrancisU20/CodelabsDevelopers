@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { findLinkedScenario, getErrorScenario, getOperation, getOperationPage } from "../support/portal-contract";
 import { PORTAL_PAGES } from "../support/portal-pages";
 
-const CREATE_INVOICE = "/invoicing/referencia/facturas/create-invoice";
+const CREATE_INVOICE = getOperationPage("createInvoice");
+const GET_DOCUMENT = getOperationPage("getDocument");
+const invoice = getOperation("createInvoice");
 const PHONE = { width: 320, height: 812 };
 
 test("simulator_RunScenario_ShowsResponseUsingOnlyPortalRequests", async ({ page, baseURL }) => {
@@ -14,26 +17,30 @@ test("simulator_RunScenario_ShowsResponseUsingOnlyPortalRequests", async ({ page
   page.on("console", (message) => {
     if (message.type() === "error") failures.push(message.text());
   });
+  const { id, status, code } = getErrorScenario(invoice);
   await page.goto(CREATE_INVOICE);
 
-  await page.getByLabel("Escenario").selectOption("idempotency-key-reused");
+  await page.getByLabel("Escenario").selectOption(id);
   await page.getByRole("button", { name: "Simular solicitud" }).click();
 
-  const simulator = page.getByRole("complementary", { name: "Emitir una factura" });
-  await expect(simulator.getByText("HTTP 409")).toBeVisible();
-  await expect(simulator.getByText("IDEMPOTENCY_KEY_REUSED")).toBeVisible();
+  const simulator = page.getByRole("complementary", { name: invoice.title });
+  await expect(simulator.getByText(`HTTP ${status}`)).toBeVisible();
+  await expect(simulator.getByText(code)).toBeVisible();
   expect(external).toEqual([]);
   expect(failures).toEqual([]);
 });
 
 test("simulator_NextStep_OpensTheLinkedScenario", async ({ page }) => {
-  await page.goto(`${CREATE_INVOICE}?escenario=accepted-external`);
+  const linked = findLinkedScenario();
+  test.skip(linked === undefined, "The contract links no scenarios");
+  if (linked === undefined) return;
+  await page.goto(`${getOperationPage(linked.operationId)}?escenario=${linked.id}`);
   await page.getByRole("button", { name: "Simular solicitud" }).click();
 
   await page.getByRole("link", { name: "Siguiente paso" }).click();
 
-  await expect(page).toHaveURL(/get-document\?escenario=authorized-external$/);
-  await expect(page.getByLabel("Escenario")).toHaveValue("authorized-external");
+  await expect(page).toHaveURL(`${getOperationPage(linked.next.operation)}?escenario=${linked.next.scenario}`);
+  await expect(page.getByLabel("Escenario")).toHaveValue(linked.next.scenario);
 });
 
 test("simulator_EditedRequest_StaysInThePage", async ({ page }) => {
@@ -51,7 +58,7 @@ test("simulator_EditedRequest_StaysInThePage", async ({ page }) => {
   await page.getByLabel("Cuerpo JSON").fill(`{"externalId":"${marker}"}`);
   await page.getByRole("button", { name: "Simular solicitud" }).click();
 
-  const simulator = page.getByRole("complementary", { name: "Emitir una factura" });
+  const simulator = page.getByRole("complementary", { name: invoice.title });
   await expect(simulator.getByText("HTTP 400")).toBeVisible();
   await expect(simulator.getByText("falta un campo obligatorio").first()).toBeVisible();
   const kept = await page.evaluate(() =>
@@ -84,7 +91,7 @@ test("preferences_LanguageAndTheme_PersistAcrossPages", async ({ page }) => {
   await page.getByRole("button", { name: "Oscuro" }).first().click();
   await expect(page.locator("html")).toHaveClass(/dark/);
 
-  await page.goto("/invoicing/referencia/facturas/get-document");
+  await page.goto(GET_DOCUMENT);
 
   await expect(page.getByLabel("Lenguaje")).toHaveValue("python");
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -94,8 +101,8 @@ test("search_KeyboardShortcut_OpensTheSelectedOperation", async ({ page }) => {
   await page.goto("/invoicing");
   await page.waitForLoadState("networkidle");
   await page.keyboard.press("ControlOrMeta+k");
-  await page.getByPlaceholder("Buscar").fill("emitir una factura");
-  await expect(page.getByRole("dialog").getByText("Emitir una factura").first()).toBeVisible();
+  await page.getByPlaceholder("Buscar").fill(invoice.title.toLowerCase());
+  await expect(page.getByRole("dialog").getByText(invoice.title).first()).toBeVisible();
 
   await page.keyboard.press("Enter");
 

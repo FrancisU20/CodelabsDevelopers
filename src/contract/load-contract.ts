@@ -22,7 +22,7 @@ export const loadContract = async (
   if (!document.openapi.startsWith(SUPPORTED_OPENAPI)) throw new ContractError(`Unsupported OpenAPI ${document.openapi}`);
   if (document.info.version !== manifest.apiVersion) throw new ContractError("The API version differs from the manifest");
   const operations = readOperations(document);
-  verifyAvailability(operations, manifest.channel);
+  verifyAvailability(document, operations, manifest.channel);
   verifyScenarios(operations);
   return { manifest, document, operations };
 };

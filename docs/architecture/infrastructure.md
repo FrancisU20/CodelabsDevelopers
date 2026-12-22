@@ -1,6 +1,6 @@
 # Infraestructura y publicación del portal
 
-**Estado:** diseñada, probada y sintetizada. Nada se ha creado en AWS, DNS ni GitHub.
+**Estado:** infraestructura desplegada y GitHub App instalada. Faltan el primer contrato de producción y la publicación del contenido.
 
 ## Recursos
 
@@ -62,11 +62,13 @@ npx cdk deploy -c repositoryId=<ID> --profile codelabs-web-prod
 
 | Configuración del repositorio | Tipo | Origen |
 |---|---|---|
-| `SITE_BUCKET` | Variable | Salida `SiteBucketName` |
-| `DISTRIBUTION_ID` | Variable | Salida `DistributionId` |
-| `AWS_PUBLISHER_ROLE` | Variable | Salida `PublisherRoleArn` |
+| `SITE_BUCKET` | Secreto | Salida `SiteBucketName` |
+| `DISTRIBUTION_ID` | Secreto | Salida `DistributionId` |
+| `AWS_PUBLISHER_ROLE` | Secreto | Salida `PublisherRoleArn` |
 | `CONTRACT_READER_CLIENT_ID` | Variable | GitHub App |
 | `CONTRACT_READER_KEY` | Secreto | GitHub App |
+
+El bucket, la distribución y el rol se guardan como secretos para que GitHub los oculte en los registros. El flujo oculta también el número de cuenta.
 
 ## Publicación
 

@@ -188,6 +188,8 @@ contractRefs:
   - schema: InvoiceRequest#/properties/secuencial
 ```
 
+`npm run guides:review` compara cada referencia con la huella guardada en `content/contract-fingerprints.json`. Después de revisar las guías señaladas, `npm run guides:review -- --accept` guarda las huellas nuevas.
+
 La automatización guarda la huella de cada referencia. Si cambia, abre un issue con las guías afectadas y no edita el texto. Si la referencia desaparece, detiene la publicación.
 
 ## 11. Errores y recuperación

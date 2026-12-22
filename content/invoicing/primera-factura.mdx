@@ -1,0 +1,71 @@
+---
+title: Emite tu primera factura
+description: Pide un token, envía una factura y consulta su autorización.
+contractRefs:
+  - operation: createInvoice
+  - operation: getDocument
+  - schema: InvoiceRequest
+  - schema: InvoiceLine
+---
+
+La API está en vista previa. Las direcciones definitivas se publicarán cuando se habilite para clientes. Mientras tanto, puedes probar cada respuesta en el simulador de la [referencia](/invoicing/referencia/facturas/create-invoice), que no envía datos.
+
+## Antes de empezar
+
+Necesitas estos datos de tu integración:
+
+| Variable | Contenido |
+|---|---|
+| `CLIENT_ID` y `CLIENT_SECRET` | Credenciales de tu sistema |
+| `TOKEN_URL` | Dirección que entrega los tokens |
+| `BASE_URL` | Dirección de la API |
+| `ISSUER_ID` | Emisor en cuyo nombre facturas |
+
+También debes conocer el establecimiento, el punto de emisión y el [tipo de numeración](/invoicing/numeracion) de la serie. No necesitas manejar el certificado de firma: Codelabs firma cada comprobante.
+
+## 1. Pide un token
+
+```bash
+curl --fail-with-body "$TOKEN_URL" \
+  --user "$CLIENT_ID:$CLIENT_SECRET" \
+  --data "grant_type=client_credentials" \
+  --data-urlencode "scope=invoicing/documents.write invoicing/documents.read"
+```
+
+Guarda el `access_token` de la respuesta en `ACCESS_TOKEN` y reutilízalo hasta que venza. Consulta [Autenticación](/invoicing/autenticacion) para los detalles.
+
+## 2. Envía la factura
+
+Genera una `Idempotency-Key` única y guárdala junto con la venta antes de enviar. Si se corta la conexión, la necesitarás para [reintentar sin duplicar](/invoicing/reintentos).
+
+<RequestExample operation="createInvoice" example="automaticNumbering" />
+
+Este ejemplo usa una serie con numeración automática, por eso no incluye `secuencial`.
+
+La respuesta `202` trae el identificador del documento:
+
+```json
+{
+  "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+  "fiscalStatus": "ACCEPTED"
+}
+```
+
+Guarda ese `id`. La factura quedó registrada, pero el SRI todavía no la ha autorizado.
+
+## 3. Consulta el resultado
+
+<RequestExample operation="getDocument" />
+
+Cuando `fiscalStatus` sea `AUTHORIZED`, el SRI autorizó la factura y ya puedes [descargar el XML y el RIDE](/invoicing/archivos-y-correo). Los demás valores están en [Estados](/invoicing/estados).
+
+## Cómo calcular los valores
+
+Los importes viajan como texto, por ejemplo `"12.50"`. La API rechaza la factura si los totales no cuadran:
+
+1. La base de cada línea es `cantidad` × `precioUnitario` − `descuento`, redondeada a dos decimales.
+2. El impuesto de cada línea es la base × `tarifa` ÷ 100, redondeado a dos decimales.
+3. `total` es la suma de las bases más la suma de los impuestos.
+4. La suma de `pagos` debe ser igual a `total`.
+
+El redondeo sube desde la mitad: `0.125` pasa a `0.13`. Escribe la fecha como `dd/mm/aaaa`.

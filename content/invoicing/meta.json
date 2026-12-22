@@ -1,4 +1,19 @@
 {
   "title": "Invoicing",
-  "pages": ["index", "recursos", "---Referencia de la API---", "...referencia"]
+  "pages": [
+    "index",
+    "primera-factura",
+    "---Guías---",
+    "autenticacion",
+    "numeracion",
+    "reintentos",
+    "estados",
+    "sincronizacion",
+    "archivos-y-correo",
+    "errores",
+    "---Recursos---",
+    "recursos",
+    "---Referencia de la API---",
+    "...referencia"
+  ]
 }

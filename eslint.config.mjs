@@ -2,7 +2,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-const LAYERS = ["contract", "request", "generation", "simulation", "admission", "features", "composition", "app"];
+const LAYERS = ["contract", "request", "generation", "simulation", "admission", "editorial", "features", "composition", "app"];
 const UI_PACKAGES = ["react", "react/*", "react-dom", "next", "next/*", "fumadocs-*", "fumadocs-*/**"];
 
 const ALLOWED_LAYERS = {
@@ -11,10 +11,11 @@ const ALLOWED_LAYERS = {
   generation: ["contract", "request"],
   simulation: ["contract", "request"],
   admission: ["contract", "simulation"],
+  editorial: ["contract"],
   features: ["contract", "request", "generation", "simulation"],
-  composition: ["contract", "generation", "features"],
+  composition: ["contract", "request", "generation", "features"],
 };
-const FRAMEWORK_FREE = new Set(["contract", "request", "generation", "simulation", "admission"]);
+const FRAMEWORK_FREE = new Set(["contract", "request", "generation", "simulation", "admission", "editorial"]);
 
 const layerBoundary = ([layer, allowed]) => {
   const forbidden = LAYERS.filter((name) => name !== layer && !allowed.includes(name));

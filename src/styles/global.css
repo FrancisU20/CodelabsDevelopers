@@ -88,3 +88,8 @@ h3 {
     transition-duration: 1ms !important;
   }
 }
+
+code,
+pre {
+  font-variant-ligatures: none;
+}

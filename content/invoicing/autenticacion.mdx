@@ -1,0 +1,52 @@
+---
+title: Autenticación
+description: Obtén y reutiliza tokens OAuth 2.0 con los permisos que necesita tu sistema.
+contractRefs:
+  - securityScheme: oauth
+---
+
+La API usa OAuth 2.0 con credenciales de cliente. Tu servidor cambia `CLIENT_ID` y `CLIENT_SECRET` por un token temporal y lo envía en cada solicitud:
+
+```http
+Authorization: Bearer <token>
+```
+
+## Pide un token
+
+```bash
+curl --fail-with-body "$TOKEN_URL" \
+  --user "$CLIENT_ID:$CLIENT_SECRET" \
+  --data "grant_type=client_credentials" \
+  --data-urlencode "scope=invoicing/documents.write invoicing/documents.read"
+```
+
+La respuesta incluye `access_token` y `expires_in`, la duración en segundos. Reutiliza el token hasta poco antes de que venza. No pidas uno por solicitud.
+
+## Permisos
+
+Pide solo los permisos que usa tu sistema.
+
+| Permiso | Permite |
+|---|---|
+| `invoicing/documents.write` | Emitir facturas |
+| `invoicing/documents.read` | Consultar documentos, descargar archivos y ver la capacidad de correo |
+| `invoicing/feed.read` | Sincronizar cambios |
+
+El permiso no basta por sí solo: tu cliente también debe estar habilitado para el emisor.
+
+## Cuando se rechaza el acceso
+
+| Respuesta | Qué hacer |
+|---|---|
+| `401` | Pide un token nuevo y repite la solicitud una vez. Si vuelve a fallar, revisa las credenciales. |
+| `403 INSUFFICIENT_SCOPE` | Pide el token con el permiso que indica la referencia. |
+| `403 ISSUER_NOT_PERMITTED` | Revisa `ISSUER_ID`. Tu cliente no está habilitado para ese emisor. |
+| `403 CLIENT_DISABLED` | Tu cliente está deshabilitado. Contacta a Codelabs. |
+
+Un documento de un emisor al que no tienes acceso responde `404`, igual que uno que no existe.
+
+## Protege las credenciales
+
+- Guarda `CLIENT_SECRET` en tu servidor. No lo incluyas en una aplicación móvil, una página web ni un repositorio.
+- No escribas tokens ni credenciales en los registros.
+- Llama a la API desde tu servidor, nunca desde el navegador de tus usuarios.

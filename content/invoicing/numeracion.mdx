@@ -1,0 +1,52 @@
+---
+title: Numeración
+description: Diferencias entre una serie que numera la API y una que numera tu sistema.
+contractRefs:
+  - schema: InvoiceRequest#/properties/secuencial
+  - schema: Document#/properties/secuencial
+  - schema: FeedEntry#/properties/errorCode
+  - schema: FeedEntry#/properties/missingSequential
+---
+
+Una serie es la combinación de establecimiento y punto de emisión. Cada serie de facturas usa un solo tipo de numeración:
+
+| | Automática | Externa |
+|---|---|---|
+| Quién asigna el número | La API | Tu sistema |
+| Campo `secuencial` | Omítelo | Envíalo con nueve dígitos |
+| Dónde consultas el número | En `secuencial`, al [consultar el documento](/invoicing/referencia/facturas/get-document) | En tu sistema |
+| Números repetidos o faltantes | La API los evita | Tu sistema debe evitarlos |
+
+Si envías `secuencial` en una serie automática, o lo omites en una externa, la API responde `400 INVALID_REQUEST`.
+
+<Callout title="Usa numeración automática si puedes">
+  Evita saltos y repetidos cuando varios equipos facturan a la vez.
+</Callout>
+
+## Numeración automática
+
+La respuesta `202` todavía no incluye el número. La API lo asigna después, y aparece en `secuencial` cuando consultas el documento. Si necesitas imprimirlo, espera a tenerlo.
+
+La fecha de emisión no puede ser futura, según la hora de Ecuador continental.
+
+## Numeración externa
+
+Envía las facturas de una serie en orden y sin saltos. Si llega la `000000012` antes que la `000000011`:
+
+1. La `000000012` espera en `ORDER_HOLD`.
+2. Si la anterior no llega pronto, pasa a `GAP_DECISION_REQUIRED`. La [sincronización](/invoicing/sincronizacion) indica el número que falta en `missingSequential`.
+3. Envía la factura que falta para que la serie continúe.
+
+Si ese número no se va a usar, contacta a Codelabs. No lo reutilices para otra venta.
+
+## Conflictos de la serie
+
+Un documento en `CONFLICT` no llegará al SRI. `errorCode` indica el motivo:
+
+| Código | Causa |
+|---|---|
+| `SEQUENTIAL_ALREADY_CLAIMED` | Otra factura ya usó ese número |
+| `DATE_ORDER_VIOLATION` | La fecha es anterior a la última factura de la serie |
+| `SERIES_EXHAUSTED` | La serie llegó a su último número |
+
+La fecha no puede retroceder dentro de una serie, con ninguno de los dos tipos de numeración.

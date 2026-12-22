@@ -1,0 +1,123 @@
+---
+title: Reintentos sin duplicados
+description: Qué hacer cuando no recibes respuesta y cómo evitar emitir dos veces la misma venta.
+contractRefs:
+  - operation: createInvoice
+  - schema: InvoiceRequest#/properties/externalId
+---
+
+Si la conexión se corta, no sabes si la factura quedó registrada. Repite la misma solicitud con la misma clave y el mismo contenido: la API devuelve el documento original en lugar de crear otro.
+
+## Dos identificadores
+
+| | `Idempotency-Key` | `externalId` |
+|---|---|---|
+| Dónde va | Cabecera | Cuerpo |
+| Qué identifica | Un intento de emisión | La venta en tu sistema |
+| Cuándo cambia | Solo si empiezas un intento nuevo | Nunca, para la misma venta |
+
+Guarda ambos valores y el cuerpo exacto **antes** de enviar.
+
+`externalId` te protege aunque pierdas la clave. Otra clave con el mismo `externalId` y el mismo contenido devuelve el documento original.
+
+## Qué responde la API al repetir
+
+| Repites | Respuesta |
+|---|---|
+| Misma clave y mismo contenido | `202` con el mismo `id` y la cabecera `Idempotent-Replay: true` |
+| Misma clave y otro contenido | `409 IDEMPOTENCY_KEY_REUSED` |
+| Otra clave, mismo `externalId` y mismo contenido | `202` con el mismo `id` y `Idempotent-Replay: true` |
+| Otra clave, mismo `externalId` y otro contenido | `409 BUSINESS_KEY_CONFLICT` |
+
+## Cuándo reintentar
+
+| Resultado | Acción |
+|---|---|
+| Sin respuesta, `429` o `5xx` | Repite con la misma clave y espera más en cada intento |
+| `409 ADMISSION_IN_PROGRESS` | Espera los segundos de `Retry-After` y repite con la misma clave |
+| `409 ADMISSION_ABANDONED` | La factura no se registró. Envíala con una clave nueva y el mismo `externalId` |
+| `401` | Pide un token y repite con la misma clave |
+| Otro `4xx` | No repitas. Corrige la causa que indica `code` |
+
+<Callout type="warn" title="Ante la duda, no cambies la venta">
+  Un `externalId` o un `secuencial` nuevos crean otra factura. No los cambies para resolver una falta de respuesta.
+</Callout>
+
+## Ejemplo
+
+Estas funciones reciben la factura y la clave que ya guardaste.
+
+```js tab="JavaScript"
+import { setTimeout as wait } from "node:timers/promises";
+
+const { BASE_URL, ISSUER_ID, ACCESS_TOKEN } = process.env;
+const MAX_ATTEMPTS = 5;
+
+const send = (invoice, idempotencyKey) =>
+  fetch(`${BASE_URL}/v1/issuers/${ISSUER_ID}/invoices`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
+    },
+    body: JSON.stringify(invoice),
+    signal: AbortSignal.timeout(30_000),
+  });
+
+export const issueInvoice = async (invoice, idempotencyKey, attempt = 1) => {
+  const response = await send(invoice, idempotencyKey).catch(() => null);
+  const body = await response?.json().catch(() => null);
+  if (response?.status === 202 && body) return body;
+
+  const status = response?.status ?? 0;
+  const canRetry =
+    status === 0 || status === 202 || status === 429 || status >= 500 || body?.code === "ADMISSION_IN_PROGRESS";
+  if (!canRetry || attempt === MAX_ATTEMPTS) {
+    throw new Error(`Factura sin confirmar: ${status} ${body?.code ?? ""}`);
+  }
+
+  const seconds = Number(response?.headers.get("Retry-After") ?? 2 ** attempt);
+  await wait((seconds + Math.random()) * 1000);
+  return issueInvoice(invoice, idempotencyKey, attempt + 1);
+};
+```
+
+```python tab="Python"
+import os
+import random
+import time
+
+import requests
+
+URL = f"{os.environ['BASE_URL']}/v1/issuers/{os.environ['ISSUER_ID']}/invoices"
+MAX_ATTEMPTS = 5
+
+
+def send(invoice, idempotency_key):
+    headers = {
+        "Authorization": f"Bearer {os.environ['ACCESS_TOKEN']}",
+        "Idempotency-Key": idempotency_key,
+    }
+    try:
+        response = requests.post(URL, json=invoice, headers=headers, timeout=30)
+        return response.status_code, response.headers, response.json()
+    except requests.RequestException as error:
+        response = error.response
+        return (response.status_code, response.headers, {}) if response is not None else (0, {}, {})
+
+
+def issue_invoice(invoice, idempotency_key, attempt=1):
+    status, headers, body = send(invoice, idempotency_key)
+    if status == 202 and body:
+        return body
+
+    can_retry = status in (0, 202, 429) or status >= 500 or body.get("code") == "ADMISSION_IN_PROGRESS"
+    if not can_retry or attempt == MAX_ATTEMPTS:
+        raise RuntimeError(f"Factura sin confirmar: {status} {body.get('code', '')}")
+
+    time.sleep(float(headers.get("Retry-After", 2**attempt)) + random.random())
+    return issue_invoice(invoice, idempotency_key, attempt + 1)
+```
+
+Si se agotan los intentos, conserva la venta como pendiente y repite más tarde con la misma clave.

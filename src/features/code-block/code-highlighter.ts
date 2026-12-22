@@ -1,6 +1,7 @@
 import { createShikiHighlighter } from "fumadocs-core/highlight/shiki";
 import { createHighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import { CODE_THEMES } from "./code-themes";
 
 const createHighlighter = () =>
   createHighlighterCore({
@@ -20,6 +21,6 @@ const createHighlighter = () =>
   });
 
 export const codeHighlighter = createShikiHighlighter(createHighlighter, {
-  themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+  themes: CODE_THEMES,
   defaultColor: false,
 });

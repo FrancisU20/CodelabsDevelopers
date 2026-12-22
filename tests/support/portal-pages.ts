@@ -1,0 +1,15 @@
+export const PORTAL_PAGES = [
+  "/",
+  "/invoicing",
+  "/invoicing/primera-factura",
+  "/invoicing/autenticacion",
+  "/invoicing/numeracion",
+  "/invoicing/reintentos",
+  "/invoicing/estados",
+  "/invoicing/sincronizacion",
+  "/invoicing/archivos-y-correo",
+  "/invoicing/errores",
+  "/invoicing/recursos",
+  "/invoicing/referencia/facturas/create-invoice",
+  "/404",
+] as const;

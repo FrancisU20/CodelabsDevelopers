@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PORTAL_PAGES } from "../support/portal-pages";
 
 const CREATE_INVOICE = "/invoicing/referencia/facturas/create-invoice";
 const PHONE = { width: 375, height: 812 };
@@ -65,7 +66,7 @@ test("search_KeyboardShortcut_OpensTheSelectedOperation", async ({ page }) => {
   await expect(page).toHaveURL(CREATE_INVOICE);
 });
 
-["/", "/invoicing", "/invoicing/recursos", CREATE_INVOICE].forEach((path) =>
+PORTAL_PAGES.forEach((path) =>
   test(`page_${path}_OnPhone_HasNoHorizontalOverflow`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(path);
@@ -76,9 +77,11 @@ test("search_KeyboardShortcut_OpensTheSelectedOperation", async ({ page }) => {
   }),
 );
 
-test("navigation_EveryInternalLink_Resolves", async ({ page, request }) => {
-  await page.goto("/invoicing");
-  const links = await page.locator("a[href^='/']").evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+test("navigation_EveryInternalLink_Resolves", async ({ request }) => {
+  const readLinks = async (path: string) =>
+    [...(await (await request.get(path)).text()).matchAll(/href="(\/[^"#]*)/g)].map(([, link]) => link);
+  const pages = [...new Set(await readLinks("/invoicing"))].filter((link) => link?.startsWith("/invoicing"));
+  const links = (await Promise.all(pages.map((path) => readLinks(path ?? "")))).flat();
 
   const statuses = await Promise.all(
     [...new Set(links)].map(async (link) => [link, (await request.get(link ?? "")).status()]),

@@ -134,7 +134,7 @@ describe("admitContract", () => {
     ["OperationWithoutForbidden", removeResponse(DOCUMENT_PATH, 403), "operation-responses"],
     [
       "ExampleOutsideSchema",
-      (draft) => Object.assign(getSchemas(draft).Document?.properties?.revision ?? {}, { type: "string" }),
+      (draft) => Object.assign(getSchemas(draft).Document?.properties?.id ?? {}, { type: "integer" }),
       "example-conformance",
     ],
   ])("admitContract_%s_BlocksContent", async (_case, change, rule) => {

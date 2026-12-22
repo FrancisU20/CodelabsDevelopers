@@ -181,17 +181,7 @@
                     "summary": "Aceptada",
                     "value": {
                       "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
-                      "fiscalStatus": "ACCEPTED",
-                      "revision": 1,
-                      "secuencial": "000001042"
-                    }
-                  },
-                  "acceptedAutomatic": {
-                    "summary": "Aceptada, número pendiente",
-                    "value": {
-                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
-                      "fiscalStatus": "ACCEPTED",
-                      "revision": 1
+                      "fiscalStatus": "ACCEPTED"
                     }
                   }
                 }
@@ -387,14 +377,14 @@
             },
             "next": {
               "operation": "getDocument",
-              "scenario": "authorized"
+              "scenario": "authorized-external"
             }
           },
           {
             "id": "accepted-automatic",
             "title": "Aceptada, numeración automática",
             "status": 202,
-            "example": "acceptedAutomatic",
+            "example": "accepted",
             "request": "automaticNumbering",
             "headers": {
               "Location": "/v1/documents/01KD1C5R7X8Y9Z0ABCDEFGHJKM"
@@ -503,8 +493,14 @@
                     "value": {
                       "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
                       "fiscalStatus": "AUTHORIZED",
-                      "revision": 1,
                       "secuencial": "000001042"
+                    }
+                  },
+                  "authorizedExternal": {
+                    "summary": "Autorizado, numeración externa",
+                    "value": {
+                      "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
+                      "fiscalStatus": "AUTHORIZED"
                     }
                   },
                   "pending": {
@@ -512,7 +508,6 @@
                     "value": {
                       "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
                       "fiscalStatus": "AUTH_PENDING",
-                      "revision": 1,
                       "secuencial": "000001042"
                     }
                   },
@@ -521,7 +516,6 @@
                     "value": {
                       "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
                       "fiscalStatus": "RECONCILING",
-                      "revision": 1,
                       "secuencial": "000001042"
                     }
                   },
@@ -530,7 +524,6 @@
                     "value": {
                       "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
                       "fiscalStatus": "RETURNED",
-                      "revision": 1,
                       "secuencial": "000001042"
                     }
                   },
@@ -539,7 +532,6 @@
                     "value": {
                       "id": "01KD1C5R7X8Y9Z0ABCDEFGHJKM",
                       "fiscalStatus": "NOT_AUTHORIZED",
-                      "revision": 1,
                       "secuencial": "000001042"
                     }
                   }
@@ -653,9 +645,19 @@
         "x-codelabs-scenarios": [
           {
             "id": "authorized",
-            "title": "Autorizado",
+            "title": "Autorizado, numeración automática",
             "status": 200,
             "example": "authorized",
+            "next": {
+              "operation": "createDownloadUrl",
+              "scenario": "issued"
+            }
+          },
+          {
+            "id": "authorized-external",
+            "title": "Autorizado, numeración externa",
+            "status": 200,
+            "example": "authorizedExternal",
             "next": {
               "operation": "createDownloadUrl",
               "scenario": "issued"
@@ -781,7 +783,7 @@
                   "issued": {
                     "summary": "Enlace temporal",
                     "value": {
-                      "url": "https://downloads.example.com/documento.xml"
+                      "url": "https://downloads.example.com/documento.xml.gz"
                     }
                   }
                 }
@@ -1844,18 +1846,13 @@
           "fiscalStatus": {
             "$ref": "#/components/schemas/FiscalStatus"
           },
-          "revision": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Revisión vigente del comprobante."
-          },
           "errorCode": {
             "type": "string",
             "description": "Código del conflicto, cuando existe."
           },
           "secuencial": {
             "type": "string",
-            "description": "Número secuencial de nueve dígitos, cuando ya está asignado.",
+            "description": "Número secuencial de nueve dígitos asignado por la API. Solo aparece en series con numeración automática, cuando el documento ya tiene número.",
             "pattern": "^[0-9]{9}$"
           }
         }

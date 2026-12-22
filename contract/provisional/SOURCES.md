@@ -7,11 +7,14 @@ Transcripción de `CodelabsElectronicInvoicing@f14f2ec`. No es un contrato publi
 | Rutas y scopes | `src/invoicing/handlers/m2m_route.py`, `infra/pilot_api.py` |
 | Errores de acceso y descargas | `src/invoicing/handlers/m2m_handler.py`, `src/invoicing/application/security/download_urls.py` |
 | Admisión, cabeceras y errores | `src/invoicing/handlers/invoice_handler.py`, `src/invoicing/application/admission/admission_error.py` |
+| Campos de la respuesta | `src/invoicing/application/admission/admission_resolution.py`, `src/invoicing/application/admission/admission_outcome.py` |
 | Numeración | `src/invoicing/application/admission/admission_service.py`, `src/invoicing/application/series/series_error_code.py` |
 | Campos y límites de la factura | `src/invoicing/domain/invoice/`, `src/invoicing/application/admission/invoice_request.py` |
 | Estados | `src/invoicing/domain/states/fiscal_status.py` |
 | Cambios y copia completa | `src/invoicing/handlers/feed_handler.py`, `src/invoicing/application/feed/` |
 | Capacidad de entrega | `src/invoicing/application/delivery/delivery_capacity.py` |
+
+Los controladores y la admisión no cambiaron entre `f14f2ec` y `31f3dda` (21/12/2026).
 
 ## Sin verificar
 
